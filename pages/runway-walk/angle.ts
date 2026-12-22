@@ -5,6 +5,7 @@ import data from './angles.json';
 import { prepareLiveDirection } from './live-direction';
 import { startupProgress } from './startup-progress';
 import { ANGLE_STEP, snapYaw } from './direction-step';
+import { swipeAxis, WheelTurn } from './gesture';
 import type { AngleFrame } from './angle-match';
 import {WalkCoverageError,rebaseWalkState} from './walk-sequencer';
 import {clockPhase,createWalkState} from './reference-clock';
@@ -40,7 +41,7 @@ function persist() {
 function label(value: number) { return `${value < 0 ? '−' : value > 0 ? '+' : ''}${Math.abs(value)}°`; }
 
 const variants = {
-  enhanced: qualityLibrary(() => { if (!ready) startup.update(variants.enhanced.stats); }),
+  enhanced: qualityLibrary(() => { if (!ready) startup.update(variants.enhanced.statsFor(directionPhotos(target))); }),
   original: qualityLibrary(() => {
     if (ready && pendingVersion === 'original') {
       const stats = variants.original.statsFor(directionPhotos(renderedTarget));
@@ -62,7 +63,8 @@ let upcoming: ReferenceCut[] = [], planned: ReferenceCut[] = [], bufferPlanned: 
 let directionLoading: number | undefined;
 let generation = 0, stream = 0, filling: number | undefined;
 let lastTime = 0, carry = 0;
-let drag: { id: number; x: number; start: number } | undefined;
+let drag: { id: number; x: number; y: number; start: number; axis?: 'x' | 'y' } | undefined;
+const wheel = new WheelTurn();
 let versionRequest = 0;
 let pendingVersion: PhotoVersion | undefined;
 const comparison = comparisonControls(changeVersion, playing, setPlaying);
@@ -87,10 +89,9 @@ async function changeVersion(version: PhotoVersion) {
   let didFail = false;
   const next = variants[version];
   try {
-    if (version === 'enhanced') await next.preloadAll(current);
     while (current()) {
       const yaw = renderedTarget;
-      if (version === 'original') await next.preloadDirection(yaw, () => current() && renderedTarget === yaw);
+      await next.preloadDirection(yaw, () => current() && renderedTarget === yaw);
       if (!current()) return;
       if (yaw !== renderedTarget) continue;
       const indices = [block, ...upcoming].flatMap(cut => cutIndices(cut));
@@ -99,13 +100,13 @@ async function changeVersion(version: PhotoVersion) {
       if (!current()) return;
       if (yaw !== renderedTarget || ![block, ...upcoming].every(cut => next.available(cutIndices(cut)))) continue;
       generation++; stream++;
-      directionLoading = undefined;
+      directionLoading = undefined; setBusy(false);
       planned = []; bufferPlanned = [];
       activeVersion = version; photographs = next;
       retainPhotos(); draw();
       comparison.selected(activeVersion);
       void fillBuffer();
-      if (target !== renderedTarget) void startDirection().catch(failed);
+      if (target !== renderedTarget) void turn();
       return;
     }
   } catch {
@@ -200,6 +201,11 @@ function failed(error?:unknown) {
   status.textContent = error instanceof WalkCoverageError?'이 각도의 보행 소스가 부족해 재생을 멈췄어요. 다른 각도를 선택해 주세요.':'프레임을 불러오지 못했어요. 새로고침해 주세요.';
   if (!ready) startup.fail();
 }
+function setBusy(value: boolean) { surface.setAttribute('aria-busy', String(value)); }
+function announceAngle() {
+  surface.setAttribute('aria-valuenow', String(target));
+  surface.setAttribute('aria-valuetext', label(target));
+}
 function candidateAvailable(candidate: ReferenceCut) {
   return photographs.available(cutIndices(candidate));
 }
@@ -209,7 +215,10 @@ async function startDirection() {
   const epoch = ++generation, requested = target;
   directionLoading = epoch;
   try {
-    if (activeVersion === 'original') await photographs.preloadDirection(requested, () => epoch === generation);
+    // The current direction keeps walking until every photo of the next is here.
+    const { loaded, total } = photographs.statsFor(directionPhotos(requested));
+    setBusy(!ready || loaded < total);
+    await photographs.preloadDirection(requested, () => epoch === generation);
     if (epoch !== generation) return;
     const sequence = await prepareLiveDirection({
       current: () => epoch === generation && requested === target,
@@ -243,29 +252,52 @@ async function startDirection() {
     if (ready) { draw(); loading.hidden = true; }
     void fillBuffer();
   } catch (error) { if (epoch === generation) throw error; }
-  finally { if (directionLoading === epoch) directionLoading = undefined; }
+  finally {
+    if (directionLoading === epoch) directionLoading = undefined;
+    if (ready && epoch === generation) setBusy(false);
+  }
+}
+/** A failed download must not stop the direction that is already playing. */
+async function turn() {
+  try { await startDirection(); }
+  catch (error) {
+    if (error instanceof WalkCoverageError) { failed(error); return; }
+    target = renderedTarget; announceAngle(); persist();
+    status.textContent = '이 각도의 사진을 불러오지 못했어요. 다시 돌려 주세요.';
+  }
 }
 function setAngle(value: number) {
   const next = snapYaw(value, minYaw, maxYaw);
   const changed = next !== target;
   target = next;
-  surface.setAttribute('aria-valuenow', String(target));
-  surface.setAttribute('aria-valuetext', label(target));
+  announceAngle();
   if (ready && changed) {
-    void startDirection().catch(failed);
+    surface.dataset.turned = 'true';
+    void turn();
   }
+  return changed;
 }
 surface.addEventListener('pointerdown', event => {
   if (!ready || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
-  drag = { id: event.pointerId, x: event.clientX, start: target };
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY, start: target, axis: event.pointerType === 'mouse' ? 'x' : undefined };
   surface.dataset.dragging = 'true';
   surface.setPointerCapture(event.pointerId);
 });
 surface.addEventListener('pointermove', event => {
   if (!drag || drag.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+  drag.axis ??= swipeAxis(dx, dy);
+  if (!drag.axis) return;
   const distance = Math.min(640, Math.max(320, surface.clientWidth * .85));
-  setAngle(drag.start + (event.clientX - drag.x) / distance * (maxYaw - minYaw));
+  // Swiping up is scrolling down, so both turn the same way.
+  setAngle(drag.start + (drag.axis === 'x' ? dx : -dy) / distance * (maxYaw - minYaw));
 });
+surface.addEventListener('wheel', event => {
+  if (event.ctrlKey) return; // Browser zoom.
+  event.preventDefault();
+  if (!ready || drag) return;
+  if (setAngle(wheel.move(event, target, surface.clientHeight, minYaw, maxYaw))) persist();
+}, { passive: false });
 function endDrag(event: PointerEvent) {
   if (drag?.id !== event.pointerId) return;
   drag = undefined;
@@ -317,19 +349,19 @@ async function load() {
   try {
     surface.dataset.playing = 'false';
     document.body.dataset.booting = 'true'; loading.hidden = false;
-    startup.update(photographs.stats);
-    await photographs.preloadAll();
-    startup.update(photographs.stats);
+    startup.update(photographs.statsFor(directionPhotos(target)));
+    await photographs.open();
     await startDirection();
+    startup.update(photographs.statsFor(directionPhotos(target)));
     if (!photographs.image(block.start)) throw new Error('Initial frame decode failed');
     ready = true;
     surface.dataset.readyAt = String(performance.now());
     draw();
-    surface.setAttribute('aria-busy', 'false');
+    setBusy(false);
     startup.finish();
     surface.dataset.playing = String(playing);
     requestAnimationFrame(tick);
-
+    void variants.enhanced.preloadRest(() => target);
   } catch(error) { failed(error); }
 }
 document.querySelector('#loading-retry')!.addEventListener('click', () => location.reload());

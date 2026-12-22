@@ -1,0 +1,185 @@
+/** Re-edit installed directions for outfit variety without new photographs.
+ *
+ * node scripts/runway-walk/rebalance-direction.mjs <output.json> <yaw> [<yaw>...] [--repair]
+ *
+ * Every candidate must pass the same per-transition limits that check-motion
+ * enforces on the installed edit; variety only ranks paths that already pass.
+ * --repair keeps the installed edit and replaces the cuts containing photographs
+ * held in frame-audit.json, touching the two cuts on either side only when a join needs it. The result goes to a
+ * separate file: review it with check-motion and real playback before install.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import {createServer} from 'vite';
+
+const root='pages/runway-walk',installed=path.join(root,'reference-schedule.json');
+const args=process.argv.slice(2),repair=args.includes('--repair'),[output,...rest]=args.filter(a=>a!=='--repair');
+const yaws=rest.map(Number);
+if(!output||!yaws.length||yaws.some(y=>!Number.isInteger(y)||Math.abs(y)>90||y%5))throw Error('Usage: rebalance-direction.mjs <output.json> <yaw> [<yaw>...] [--repair]');
+if(path.resolve(output)===path.resolve(installed))throw Error('Write candidates to a separate file and review them before replacing the installed edit');
+
+const MAX_PHASE_ERROR=.22,BEAM=240,PER_SEED=40,PER_TAIL=2,PER_LOOK=12,KEEP=20,BACKWARD=8,PAIR=3,PHOTO=.6,MIN_LOOK_GAP=3,RECENT=10;
+const read=file=>JSON.parse(fs.readFileSync(path.join(root,file)));
+const server=await createServer({configFile:false,logLevel:'error',optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,hmr:false,ws:false}});
+try{
+ const load=name=>server.ssrLoadModule(`/${root}/${name}.ts`);
+ const {ReferenceSequencer}=await load('reference-sequencer');
+ const {validSourceRun}=await load('angle-match');
+ const {blockHeld,audits}=await load('review-policy');
+ const {clockPhase,MIN_REUSE_FRAMES}=await load('reference-clock');
+ const {projectReference,referencePose}=await load('gait-reference');
+ const {measureMotion,MOTION_LIMITS:M}=await load('motion-quality');
+ const {measureAppearanceProgress,measureGaitProgress}=await load('gait-progress');
+ const {alignedFace,faceCenter,measureFace,UPPER_BODY_LIMITS:U}=await load('upper-body-quality');
+ const {transformPosture}=await load('photo-registration');
+ const schedule=read('reference-schedule.json'),frames=read('angles.json').frames,poses=read('debug-poses.json').frames,fits=read('reference-matches.json').frames;
+ const library=new Set(read('assets/quality/manifest.json').frames.map(row=>row.index));
+ const planner=new ReferenceSequencer(frames),B=schedule.boundaryReview.limits;
+ const period=schedule.periodFrames,steps=period/3,lookback=Math.ceil((MIN_REUSE_FRAMES+2)/3);
+ const look=i=>frames[i].look??frames[i].clip;
+ const expand=entry=>typeof entry==='number'?[entry,entry+1,entry+2]:entry;
+ const warning=status=>['reverse','stall','unmeasurable'].includes(status);
+ const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v));
+
+ /** One scale and rotation for the appearance, one translation per photograph. */
+ function fit(indices,tick,yaw,faceWeight){
+  const rows=indices.map((index,j)=>{
+   const p=frames[index].posture,q=projectReference(referencePose(clockPhase(tick+j),yaw)),mid=(a,b)=>[(q[a][0]+q[b][0])/2,(q[a][1]+q[b][1])/2];
+   const from=[p.center.slice(0,2),p.center.slice(2,4),...[0,1,2,3].map(k=>p.soles.slice(k*2,k*2+2)),faceCenter(poses[index].points)];
+   const to=[mid(11,12),mid(23,24),q[29],q[31],q[30],q[32],faceCenter(q)];
+   const weight=[2,4,...p.visibility.map(v=>v>=.6?v:0),faceWeight],sum=weight.reduce((a,b)=>a+b);
+   const px=points=>points.map(([x,y])=>[x*512-256,y*768-420]),a=px(from),b=px(to);
+   const mean=points=>[0,1].map(k=>points.reduce((s,v,i)=>s+v[k]*weight[i],0)/sum);
+   return {a,b,weight,ma:mean(a),mb:mean(b)};
+  });
+  let dot=0,cross=0,norm=0;
+  for(const {a,b,weight,ma,mb} of rows)a.forEach((v,i)=>{const x=v[0]-ma[0],y=v[1]-ma[1],u=b[i][0]-mb[0],w=b[i][1]-mb[1];dot+=(x*u+y*w)*weight[i];cross+=(x*w-y*u)*weight[i];norm+=(x*x+y*y)*weight[i];});
+  const rotation=clamp(Math.atan2(cross,dot),Math.PI/45),c=Math.cos(rotation),s=Math.sin(rotation),scale=Math.max(.9,Math.min(1.06,(dot*c+cross*s)/norm));
+  return rows.map(({ma,mb})=>({scale,rotation,dx:clamp(mb[0]-scale*(ma[0]*c-ma[1]*s),30),dy:clamp(mb[1]-scale*(ma[0]*s+ma[1]*c),30)}));
+ }
+ const within=m=>m.footResidual<=M.footMax&&m.leanReliable&&m.leanResidual<=M.leanMax&&m.torsoResidual<=M.torsoMax;
+ const over=m=>[+(m.footResidual>M.footP95),+(m.leanResidual>M.leanP95),+(m.torsoResidual>M.torsoP95)];
+ const cost=m=>(m.footResidual/M.footP95)**2+(m.leanResidual/M.leanP95)**2+(m.torsoResidual/M.torsoP95)**2;
+
+ function node(indices,transforms,step,yaw,fresh){
+  const tick=step*3,rows=indices.map(i=>frames[i]);
+  if(indices.some(i=>!library.has(i)||fits[i].uncertain||fits[i].error>.4||Math.abs(frames[i].yaw-yaw)>5||!frames[i].posture))return;
+  if(!validSourceRun(rows,schedule.maxSourceStep,true)||blockHeld(rows[0].clip,rows[0].sourceFrame,rows[2].sourceFrame,yaw))return;
+  const checks=indices.map((i,j)=>planner.inspect(i,tick+j,yaw));
+  if(checks.some(c=>c.oppositeFits)||checks.reduce((s,c)=>s+c.direct,0)/3>.4)return;
+  const direct=checks.reduce((s,c)=>s+c.direct,0)/3,phases=[0,1,2].map(j=>clockPhase(tick+j));
+  const phaseError=Math.max(...indices.map((i,j)=>Math.abs(((fits[i].phase-phases[j]+.5)%1+1)%1-.5)));
+  // A foreshortened front view can fit an unrelated moment of the stride.
+  if(fresh&&phaseError>MAX_PHASE_ERROR)return;
+  const postures=indices.map((i,j)=>transformPosture(frames[i].posture,transforms[j]));
+  const faces=indices.map((i,j)=>alignedFace(poses[i].points,transforms[j]));
+  if(warning(measureAppearanceProgress(postures,phases,yaw).status))return;
+  const backward=rows[2].sourceFrame<rows[0].sourceFrame;
+  let score=direct*8+phaseError*6+(fresh&&backward?BACKWARD:0),bad=[0,0,0],slowFace=0;
+  for(const j of [1,2]){
+   const m=measureMotion(postures[j-1],postures[j],phases[j-1],phases[j],yaw),f=measureFace(faces[j-1],faces[j],phases[j-1],phases[j],yaw);
+   if(!within(m)||!f.reliable||f.residual>U.withinMax)return;
+   score+=cost(m)+(f.residual/U.withinP95)**2;bad=bad.map((n,a)=>n+over(m)[a]);slowFace+=+(f.residual>U.withinP95);
+  }
+  return {indices,transforms,step,look:look(indices[0]),backward,direct,phaseError,postures,faces,phases,score,bad,slowFace,fresh};
+ }
+ function join(a,b,yaw){
+  if(a.look===b.look)return;
+  const pa=a.phases[2],pb=b.phases[0],m=measureMotion(a.postures[2],b.postures[0],pa,pb,yaw);
+  if(!within(m)||m.footResidual>B.footMax||Math.abs(b.postures[0].center[2]-a.postures[2].center[2])*512>B.hipMax)return;
+  if(warning(measureGaitProgress(a.postures[2],b.postures[0],pa,pb,yaw).status))return;
+  const f=measureFace(a.faces[2],b.faces[0],pa,pb,yaw);
+  if(!f.reliable||f.residual>U.cutMax)return;
+  return {score:cost(m)+(f.residual/U.cutP95)**2,bad:over(m),slowFace:+(f.residual>U.cutP95)};
+ }
+ const reused=(a,b,apart)=>a.indices.some((x,i)=>b.indices.some((y,j)=>x===y&&apart+j-i<MIN_REUSE_FRAMES));
+
+ function search(yaw){
+  const current=schedule.directions[yaw].map(expand),baked=schedule.registration.photoTransforms[yaw];
+  const runs=[],byClip=new Map();
+  frames.forEach((f,i)=>{if(library.has(i)&&Math.abs(f.yaw-yaw)<=5)byClip.set(f.clip,[...(byClip.get(f.clip)??[]),i]);});
+  for(const rows of byClip.values()){
+   const at=new Map(rows.map(i=>[frames[i].sourceFrame,i]));
+   for(const i of rows)for(const sign of [1,-1])for(const p of [1,2])for(const q of [1,2]){
+    const j=at.get(frames[i].sourceFrame+sign*p),k=at.get(frames[i].sourceFrame+sign*(p+q));
+    if(j!==undefined&&k!==undefined)runs.push([i,j,k]);
+   }
+  }
+  const installedCuts=current.map((indices,step)=>node(indices,baked.slice(step*3,step*3+3),step,yaw,false));
+  // A repair may also touch the cuts beside a held photograph so both joins fit.
+  const nearHeld=step=>[-2,-1,0,1,2].some(d=>!installedCuts[(step+d+steps)%steps]);
+  const pools=installedCuts.map((kept,step)=>{
+   if(repair&&kept&&!nearHeld(step))return [kept];
+   const options=runs.flatMap(run=>[.0,2,6].map(w=>node(run,fit(run,step*3,yaw,w),step,yaw,true)).filter(Boolean).sort((a,b)=>a.score-b.score).slice(0,1));
+   // Many near-identical runs of one walker only multiply the search.
+   const perLook=new Map(),best=options.sort((a,b)=>a.score-b.score).filter(n=>{const c=perLook.get(n.look)??0;perLook.set(n.look,c+1);return c<PER_LOOK;});
+   return kept?[kept,...best]:best;
+  });
+  if(process.env.DEBUG)console.log(yaw,'looks per step',pools.map(p=>new Set(p.map(n=>n.look)).size).join(' '));
+  const empty=pools.flatMap((p,i)=>p.length?[]:[i]);if(empty.length){console.log(yaw,'no candidates at steps',empty);return;}
+  const edges=new Map(),edge=(a,b)=>{let row=edges.get(a);if(!row)edges.set(a,row=new Map());if(!row.has(b))row.set(b,join(a,b,yaw));return row.get(b);};
+  // Budgets mirror the installed P95 gates over one closed loop.
+  const budget=[Math.floor(period*.05),Math.floor(period*.05),Math.floor(period*.05)],cutBudget=Math.floor(steps*.05),stepBudget=Math.floor(steps*2*.05);
+  const varietyCosts=path=>{
+   const costs=new Map();
+   path.forEach((n,i)=>{const gap=path.length-i;costs.set(n.look,(costs.get(n.look)??0)+.35+(gap<=RECENT?(RECENT+1-gap)/RECENT*4:0));});
+   // Repeating the same order or photographs every stride reads as a short loop.
+   const last=path.at(-1).look,shown=new Map();
+   path.forEach((n,i)=>{
+    if(i&&path[i-1].look===last)costs.set(n.look,(costs.get(n.look)??0)+PAIR);
+    for(const index of n.indices)shown.set(index,(shown.get(index)??0)+PHOTO);
+   });
+   return {costs,shown};
+  };
+  function from(rotation){
+   const pool=s=>pools[(s+rotation)%steps];
+   let beam=pool(0).map(n=>({path:[n],score:n.score,bad:n.bad,cut:0,slow:n.slowFace}));
+   for(let s=1;s<steps;s++){
+    const next=[];
+    for(const state of beam){
+    const previous=state.path[s-1],first=Math.max(0,s-lookback),recent=state.path.slice(first),variety=varietyCosts(state.path);
+    const near=new Set(repair?[]:state.path.slice(-(MIN_LOOK_GAP-1)).map(p=>p.look));
+    for(const n of pool(s)){
+     if(near.has(n.look))continue;
+     // Keep the same gap across the loop's last-to-first cut.
+     if(!repair&&state.path.slice(0,Math.max(0,MIN_LOOK_GAP-steps+s)).some(p=>p.look===n.look))continue;
+     const e=edge(previous,n);if(!e)continue;
+     if(recent.some((p,i)=>p.look===n.look&&reused(p,n,(s-first-i)*3)))continue;
+     if(s>=steps-lookback&&state.path.slice(0,lookback).some((p,i)=>reused(n,p,(steps-s+i)*3)))continue;
+     const bad=state.bad.map((v,a)=>v+n.bad[a]+e.bad[a]);let cut=state.cut+e.slowFace,slow=state.slow+n.slowFace,score=state.score+n.score+(repair&&n.fresh?KEEP:0)+e.score+(variety.costs.get(n.look)??0)+n.indices.reduce((sum,i)=>sum+(variety.shown.get(i)??0),0);
+     if(s===steps-1){
+      const close=edge(n,state.path[0]);if(!close)continue;
+      close.bad.forEach((v,a)=>bad[a]+=v);cut+=close.slowFace;score+=close.score;
+     }
+     if(bad.some((v,a)=>v>budget[a])||cut>cutBudget||slow>stepBudget)continue;
+     next.push({state,n,score,bad,cut,slow});
+    }}
+    if(!next.length){console.log(yaw,'start',rotation,'stopped at step',s);return;}
+    next.sort((a,b)=>a.score-b.score);
+    const seeds=new Map(),tails=new Map();beam=[];
+    for(const row of next){
+     const seed=row.state.path[0].indices[0],tail=[seed,...row.state.path.slice(-2).map(p=>p.look),row.n.indices[0]].join();
+     if((seeds.get(seed)??0)>=PER_SEED||(tails.get(tail)??0)>=PER_TAIL)continue;
+     seeds.set(seed,(seeds.get(seed)??0)+1);tails.set(tail,(tails.get(tail)??0)+1);
+     beam.push({path:[...row.state.path,row.n],score:row.score,bad:row.bad,cut:row.cut,slow:row.slow});
+     if(beam.length===BEAM)break;
+    }
+   }
+   const best=beam[0],ordered=Array(steps);best.path.forEach((n,i)=>{ordered[(i+rotation)%steps]=n;});
+   return {ordered,score:best.score,bad:best.bad,cut:best.cut,slow:best.slow};
+  }
+  const results=[];
+  for(const rotation of repair?[0]:[0,33,66]){const r=from(rotation);if(r)results.push(r);}
+  return results.sort((a,b)=>a.score-b.score)[0];
+ }
+ const result=structuredClone(schedule);result.reviewPolicy=audits;let failed=false;
+ for(const yaw of yaws){
+  const found=search(yaw);if(!found){failed=true;console.error(yaw,'no edit passes every gate');continue;}
+  const mean=key=>+(found.ordered.reduce((s,n)=>s+n[key],0)/steps).toFixed(3);
+  const counts={};for(const n of found.ordered)counts[n.look]=(counts[n.look]??0)+1;
+  console.log(yaw,JSON.stringify({score:+found.score.toFixed(1),overP95:found.bad,cutFace:found.cut,withinFace:found.slow,direct:mean('direct'),phaseError:mean('phaseError'),backward:found.ordered.filter(n=>n.backward).length,replaced:found.ordered.filter(n=>n.fresh).length,looks:Object.keys(counts).length,photos:new Set(found.ordered.flatMap(n=>n.indices)).size,orders:new Set(found.ordered.map((n,i)=>`${n.look}>${found.ordered[(i+1)%steps].look}`)).size}),Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}:${v}`).join(' '));
+  result.directions[yaw]=found.ordered.map(({indices:[a,b,c]})=>b===a+1&&c===b+1?a:[a,b,c]);
+  result.registration.photoTransforms[yaw]=found.ordered.flatMap(n=>n.transforms);
+ }
+ if(failed)process.exitCode=1;else fs.writeFileSync(output,JSON.stringify(result)+'\n');
+}finally{await server.close();}

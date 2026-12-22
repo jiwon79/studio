@@ -17,6 +17,8 @@ for (let yaw = -90; yaw <= 90; yaw += 5) {
   if (directionPhotos(yaw).some(index => !byIndex.has(index))) throw new Error(`Missing photograph at ${yaw}°`);
 }
 
+const BACKGROUND_DOWNLOADS = 3;
+
 /** Cache enhanced photos globally and originals per direction; decode the live window. */
 export function qualityLibrary(onDownloaded: () => void, variant: 'enhanced' | 'original' = 'enhanced') {
   const photos = new Map<number, Blob>();
@@ -29,7 +31,15 @@ export function qualityLibrary(onDownloaded: () => void, variant: 'enhanced' | '
       throw new Error('Photograph packs do not match the final edit');
     }
   }
-  const packForPhoto = new Map(packs.flatMap((pack, index) => pack.entries.map(row => [row.index, index] as const)));
+  let packForPhoto = new Map<number, number>(), packYaws: number[][] = [];
+  function usePacks(next: typeof packs) {
+    packs = next;
+    packForPhoto = new Map(packs.flatMap((pack, index) => pack.entries.map(row => [row.index, index] as const)));
+    packYaws = packs.map(() => []);
+    for (let yaw = -90; yaw <= 90; yaw += 5) for (const index of packsFor(directionPhotos(yaw))) packYaws[index].push(yaw);
+  }
+  const packsFor = (indices: number[]) => new Set(indices.map(index => packForPhoto.get(index)!));
+  usePacks(packs);
   const originalCache = new Map<number, number>();
   let viewPacks = new Set<number>(), retainedPacks = new Set<number>();
   function touch(index: number) {
@@ -70,32 +80,49 @@ export function qualityLibrary(onDownloaded: () => void, variant: 'enhanced' | '
     return createImageBitmap(blob);
   }, 24);
   return {
-    get stats() {
-      return { loaded: photos.size, total: byIndex.size, bytes: receivedBytes };
-    },
     get decoded() { return images.size; },
     get format() { return format; },
-    async preloadAll(current: () => boolean = () => true) {
-      format = variant === 'enhanced' && await supportsAvif() ? 'avif' : 'webp';
-      packs = variant === 'original' ? libraries.original : libraries[format];
-      await Promise.all(packs.map((_, index) => downloads.request(index, current, false)));
+    /** Choose the one encoding this browser will download. */
+    async open() {
+      if (variant === 'original') return;
+      format = await supportsAvif() ? 'avif' : 'webp';
+      usePacks(libraries[format]);
     },
-    statsFor(indices: number[]) { return { loaded: indices.filter(index => photos.has(index)).length, total: indices.length }; },
+    statsFor(indices: number[]) { return { loaded: indices.filter(index => photos.has(index)).length, total: indices.length, bytes: receivedBytes }; },
     async preloadDirection(yaw: number, current: () => boolean) {
-      if (variant !== 'original') return;
-      viewPacks = new Set(directionPhotos(yaw).map(index => packForPhoto.get(index)!));
+      viewPacks = packsFor(directionPhotos(yaw));
       await Promise.all([...viewPacks].map(index => { touch(index); return downloads.request(index, current); }));
       trimOriginals();
     },
+    /** Fill in the other directions behind playback, nearest to the live view
+     * first. Fewer workers than download slots, so a turn never waits in line. */
+    async preloadRest(yaw: () => number) {
+      const claimed = new Set<number>();
+      const worker = async () => {
+        for (;;) {
+          const live = yaw();
+          let nearest = -1, distance = Infinity;
+          packYaws.forEach((yaws, index) => {
+            if (claimed.has(index) || downloads.get(index) !== undefined) return;
+            const away = yaws.length ? Math.min(...yaws.map(value => Math.abs(value - live))) : 360;
+            if (away < distance) { nearest = index; distance = away; }
+          });
+          if (nearest < 0) return;
+          claimed.add(nearest);
+          try { await downloads.request(nearest, undefined, false); }
+          catch { /* Turning to this direction requests it again. */ }
+        }
+      };
+      await Promise.all(Array.from({ length: BACKGROUND_DOWNLOADS }, worker));
+    },
     async prepare(indices: number[]) {
-      if (variant === 'original') {
-        await Promise.all([...new Set(indices.map(index => packForPhoto.get(index)!))].map(index => { touch(index); return downloads.request(index); }));
-      }
+      // A live turn may use a photograph outside the direction's own loop.
+      await Promise.all([...packsFor(indices)].map(index => { touch(index); return downloads.request(index); }));
       await Promise.all([...new Set(indices)].map(index => images.load(index)));
     },
     retain(indices: number[]) {
       images.retain(indices);
-      retainedPacks = new Set(indices.map(index => packForPhoto.get(index)!));
+      retainedPacks = packsFor(indices);
       trimOriginals();
     },
     available(indices: number[]) { return indices.every(index => !!images.get(index)); },

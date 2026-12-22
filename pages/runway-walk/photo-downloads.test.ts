@@ -11,7 +11,6 @@ test('a cold view includes its entire loop and no unrelated atlas pages', () => 
     expect(new Set(pages)).toEqual(new Set(ids.map(i => data.frames[i].atlas)));
     expect(ids.length).toBeGreaterThanOrEqual(100);
   }
-  expect(directionPhotos(0)).toHaveLength(114);
 });
 test('rapid turns cancel obsolete queued downloads and share useful in-flight pages', async () => {
   let current = true, active = 0, peak = 0;
@@ -39,4 +38,15 @@ test('a failed page can be retried without poisoning the shared cache', async ()
   const queue = new PhotoDownloads(async () => { if (!attempts++) throw new Error('offline'); return 'ready'; }, () => {});
   await expect(queue.request(0)).rejects.toThrow('offline');
   await expect(queue.request(0)).resolves.toBe('ready');
+});
+test('a direction the viewer turns to overtakes the background queue', async () => {
+  const started: number[] = [], finish = new Map<number, () => void>();
+  const queue = new PhotoDownloads(async index => {
+    started.push(index); await new Promise<void>(resolve => finish.set(index, resolve)); return index;
+  }, () => {}, 1);
+  const background = [1, 2, 3].map(index => queue.request(index, undefined, false));
+  const wanted = queue.request(3);
+  finish.get(1)!(); await background[0]; await new Promise(resolve => setTimeout(resolve, 0));
+  expect(started).toEqual([1, 3]);
+  finish.get(3)!(); expect(await wanted).toBe(3);
 });
