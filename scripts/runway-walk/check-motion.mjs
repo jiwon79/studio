@@ -5,9 +5,10 @@ try{
  const {ReferenceSequencer}=await server.ssrLoadModule('/pages/runway-walk/reference-sequencer.ts');
  const {auditSequence}=await server.ssrLoadModule('/pages/runway-walk/sequence-audit.ts');
  const {photoExtent,summarizeGround}=await server.ssrLoadModule('/pages/runway-walk/ground-line.ts');
+ const {summarizeRhythm}=await server.ssrLoadModule('/pages/runway-walk/stride-rhythm.ts');
  const {MOTION_LIMITS}=await server.ssrLoadModule('/pages/runway-walk/motion-quality.ts');
  const schedule=JSON.parse(fs.readFileSync('pages/runway-walk/reference-schedule.json'));
- const data=JSON.parse(fs.readFileSync('pages/runway-walk/angles.json')),poses=JSON.parse(fs.readFileSync('pages/runway-walk/debug-poses.json')),outlines=JSON.parse(fs.readFileSync('pages/runway-walk/photo-outlines.json')),planner=new ReferenceSequencer(data.frames),reports=[];
+ const data=JSON.parse(fs.readFileSync('pages/runway-walk/angles.json')),poses=JSON.parse(fs.readFileSync('pages/runway-walk/debug-poses.json')),outlines=JSON.parse(fs.readFileSync('pages/runway-walk/photo-outlines.json')),strides=JSON.parse(fs.readFileSync('pages/runway-walk/photo-strides.json')),planner=new ReferenceSequencer(data.frames),reports=[];
  for(let yaw=-90;yaw<=90;yaw+=5){
   try{const r=auditSequence(planner,data.frames,yaw,1200,poses.frames),displayed=r.indices.map(i=>data.frames[i]);reports.push({yaw,...r.quality,displayedPhotos:new Set(displayed.map(f=>`${f.source}:${f.sourceFrame}`)).size,displayedOutfits:new Set(displayed.map(f=>f.look??f.clip)).size,upperBody:r.upperBody,progress:r.progress,boundaryProgress:r.boundaryProgress,boundaryWarnings:r.boundaries.filter(a=>['reverse','stall','unmeasurable'].includes(a.status)),progressWarnings:r.appearances.filter(a=>['reverse','stall','unmeasurable'].includes(a.status)),worst:r.transitions.sort((a,b)=>b.footResidual-a.footResidual).slice(0,10)});}
   catch(error){reports.push({yaw,pass:false,error:String(error)});}
@@ -23,4 +24,8 @@ try{
  const grounds=Object.entries(schedule.directions).map(([yaw,cuts])=>({yaw:+yaw,...summarizeGround(cuts.flatMap(cut=>typeof cut==='number'?[cut,cut+1,cut+2]:cut).map((index,i)=>photoExtent(outlines.photos[index],schedule.registration.photoTransforms[yaw][i])))}));
  const groundFailed=grounds.filter(r=>schedule.groundReview.yaws.includes(r.yaw)&&!r.pass);
  console.log(`Shared floor review: ${schedule.groundReview.yaws.length} qualified views, ${groundFailed.length} regressions; the other ${grounds.length-schedule.groundReview.yaws.length} views change floor by ${Math.max(...grounds.filter(r=>!schedule.groundReview.yaws.includes(r.yaw)).map(r=>r.soleMean)).toFixed(1)}px on average at worst.`);if(groundFailed.length)process.exitCode=1;
+ // Joints can sit close to the mannequin while the same foot is put down twice.
+ const rhythms=Object.entries(schedule.directions).filter(([yaw])=>Math.abs(yaw)+5<=strides.maxYaw).map(([yaw,cuts])=>{const photos=cuts.flatMap(cut=>typeof cut==='number'?[cut,cut+1,cut+2]:cut);return {yaw:+yaw,unmeasured:photos.filter(index=>strides.photos[index]===undefined).length,...summarizeRhythm(photos.map(index=>strides.photos[index]),photos.map(index=>data.frames[index].sourceFrame))};});
+ const rhythmFailed=rhythms.filter(r=>r.unmeasured||!r.pass);
+ console.log(`Stride rhythm review: ${rhythms.length} front views, ${rhythmFailed.length} regressions; steps back at most ${Math.max(...rhythms.map(r=>r.rewinds))} of 100 outfit changes.`);if(rhythmFailed.length)process.exitCode=1;
 }finally{await server.close();}
