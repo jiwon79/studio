@@ -30,8 +30,9 @@ HTML은 `no-store`, 이미지와 JS는 콘텐츠 해시로 캐시한다. 링크�
 
 - `pnpm test pages/runway-walk scripts/runway-walk`: 재생·로딩·사진 무결성·전환 회귀 검사.
 - `pnpm typecheck`, `pnpm build`: 타입 검사와 배포 파일 생성.
-- `node scripts/runway-walk/check-motion.mjs`: 37개 각도를 각각 1,200틱 측정한다. 기존 발·몸·얼굴·출현 구간 및 전환 진행 기준을 유지한다.
-- `node scripts/runway-walk/rebalance-direction.mjs <출력.json> <각도...> [--repair]`: 설치된 사진만으로 한 각도의 순서를 다시 짠다. 모션 기준을 통과하는 경로 중 착장·순서·사진 반복이 적은 것을 고른다. `--repair`는 `frame-audit.json`에서 보류한 사진이 든 컷과 그 주변만 바꾼다. 0°와 −5°는 전체를, +5°는 `--repair`로 편집했다.
+- `node scripts/runway-walk/check-motion.mjs`: 37개 각도를 각각 1,200틱 측정한다. 기존 발·몸·얼굴·출현 구간 및 전환 진행 기준을 유지한다. `groundReview`에 있는 각도(0°, ±5°)는 착장이 바뀔 때 신발 바닥과 머리 높이가 튀는 폭도 검사한다.
+- `python3 scripts/runway-walk/measure-outlines.py`: 모든 사진의 실제 신발 바닥·머리 위치를 재서 `photo-outlines.json`에 저장한다(NumPy, Pillow 필요). 사진이나 정렬 값을 바꾸면 다시 실행한다. 관절 좌표만으로는 신발 굽과 촬영 높이 차이로 사람이 뜨거나 가라앉는 것을 잡지 못한다.
+- `node scripts/runway-walk/rebalance-direction.mjs <출력.json> <각도...> [--repair | --align]`: 설치된 사진만으로 한 각도의 순서를 다시 짠다. 모션 기준을 통과하는 경로 중 착장·순서·사진 반복이 적은 것을 고른다. `--repair`는 `frame-audit.json`에서 보류한 사진이 든 컷과 그 주변만 바꾼다. 순서를 정한 뒤에는 컷별 크기·기울기·위치를 모션 기준 안에서 조정해 신발 바닥과 머리 높이를 맞춘다. `--align`은 사진과 순서를 그대로 두고 이 조정만 한다. 0°와 −5°는 전체를, +5°는 `--repair`로 편집했다.
 - 새 사진/일정은 위 수치 검사와 실제 재생 검토를 모두 거친다. 수치 통과만으로 시각적으로 자연스럽다고 판정하지 않는다.
 
 영상 출처와 원본 추출 설정은 `scripts/runway-walk/angle-sources.json`, `angle-shots.json`에 있다. 현재 작품과 관계없는 초기 합성·생성 배치·검토 서버 코드는 정리했다. 자세/각도 생성 실험을 다시 시작하려면 최종 작품과 분리한다.
