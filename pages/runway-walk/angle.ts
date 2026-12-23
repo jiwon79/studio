@@ -162,7 +162,7 @@ function paint(row: AngleFrame, yaw: number) {
   canvas.dataset.clock = String(clock);
   canvas.dataset.quality = activeVersion;
   canvas.dataset.imageFormat = photographs.format;
-  canvas.dataset.gptRestored = String(activeVersion === 'enhanced');
+  canvas.dataset.gptRestored = String(photographs.provider(index) !== 'original');
   canvas.dataset.qualityProvider = photographs.provider(index);
   canvas.dataset.decodedPhotos = String(photographs.decoded);
   canvas.dataset.bufferedFrames = String(upcoming.reduce((sum,cut)=>sum+cut.count,0));

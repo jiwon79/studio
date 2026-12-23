@@ -15329,6 +15329,33 @@
     }
   },
   {
+    "index": 1547,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 7149,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-386.webp",
+    "originTile": 3
+  },
+  {
+    "index": 1548,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 7150,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-387.webp",
+    "originTile": 0
+  },
+  {
+    "index": 1549,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 7151,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-387.webp",
+    "originTile": 1
+  },
+  {
     "index": 1553,
     "provider": "built-in-gpt",
     "source": "hermes24",
@@ -17122,6 +17149,33 @@
     }
   },
   {
+    "index": 1828,
+    "provider": "original",
+    "source": "hermes25",
+    "sourceFrame": 2320,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-457.webp",
+    "originTile": 0
+  },
+  {
+    "index": 1829,
+    "provider": "original",
+    "source": "hermes25",
+    "sourceFrame": 2321,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-457.webp",
+    "originTile": 1
+  },
+  {
+    "index": 1830,
+    "provider": "original",
+    "source": "hermes25",
+    "sourceFrame": 2322,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-457.webp",
+    "originTile": 2
+  },
+  {
     "index": 1833,
     "provider": "built-in-gpt",
     "source": "hermes25",
@@ -18293,6 +18347,33 @@
     }
   },
   {
+    "index": 2012,
+    "provider": "original",
+    "source": "hermes25",
+    "sourceFrame": 12133,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-503.webp",
+    "originTile": 0
+  },
+  {
+    "index": 2013,
+    "provider": "original",
+    "source": "hermes25",
+    "sourceFrame": 12134,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-503.webp",
+    "originTile": 1
+  },
+  {
+    "index": 2014,
+    "provider": "original",
+    "source": "hermes25",
+    "sourceFrame": 12135,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-503.webp",
+    "originTile": 2
+  },
+  {
     "index": 2054,
     "provider": "built-in-gpt",
     "source": "hermes25",
@@ -18982,6 +19063,33 @@
       "index": 2190,
       "prompt": "Use case: identity-preserve. Edit target: supplied runway photograph. Improve photographic clarity only, remove compression noise, recover natural existing hair/fabric/shoe detail and clean transparent cutout edges. Preserve exact original normalized head location and size, face orientation, body lean, shoulder/hip angle, both hands, each knee, ankle, heel and toe positions. Preserve anatomical left/right identity, leg overlap, shoe orientation and depth order. Do not correct gait, straighten the person, rotate the body, shift limbs or invent hidden legs. Keep identical outfit, colors, silhouette, hairstyle, clothing accessories and lighting from THIS photograph. Same 2:3 portrait framing, empty margins and person scale. True transparent background with clean alpha, no scenery/floor/cast shadow/text/border/checkerboard. One restored photograph, no collage. Original photograph is the only guide; no new angle or pose. Retain only the single primary foreground model; remove residual background fragments or any other person left in the cutout. Keep the primary model's exact face orientation and gaze, even if the face looks more toward the camera than the torso. Remove unwanted handheld bags, purses or luggage while keeping every visible hand and arm in exactly the original position. Do not introduce a bag."
     }
+  },
+  {
+    "index": 2202,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 15185,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-550.webp",
+    "originTile": 2
+  },
+  {
+    "index": 2203,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 15186,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-550.webp",
+    "originTile": 3
+  },
+  {
+    "index": 2204,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 15187,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/hd-551.webp",
+    "originTile": 0
   },
   {
     "index": 2218,
@@ -25559,6 +25667,33 @@
     }
   },
   {
+    "index": 3416,
+    "provider": "original",
+    "source": "hermes23",
+    "sourceFrame": 9695,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/h23-hd-26.webp",
+    "originTile": 1
+  },
+  {
+    "index": 3417,
+    "provider": "original",
+    "source": "hermes23",
+    "sourceFrame": 9696,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/h23-hd-26.webp",
+    "originTile": 2
+  },
+  {
+    "index": 3418,
+    "provider": "original",
+    "source": "hermes23",
+    "sourceFrame": 9697,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/h23-hd-26.webp",
+    "originTile": 3
+  },
+  {
     "index": 3419,
     "provider": "built-in-gpt",
     "source": "hermes23",
@@ -28870,6 +29005,33 @@
       "index": 4181,
       "prompt": "Use case: identity-preserve. Edit target: supplied runway photograph. Improve photographic clarity only, remove compression noise, recover natural existing hair/fabric/shoe detail and clean transparent cutout edges. Preserve exact original normalized head location and size, face orientation, body lean, shoulder/hip angle, both hands, each knee, ankle, heel and toe positions. Preserve anatomical left/right identity, leg overlap, shoe orientation and depth order. Do not correct gait, straighten the person, rotate the body, shift limbs or invent hidden legs. Keep identical outfit, colors, silhouette, hairstyle, clothing accessories and lighting from THIS photograph. Same 2:3 portrait framing, empty margins and person scale. True transparent background with clean alpha, no scenery/floor/cast shadow/text/border/checkerboard. One restored photograph, no collage. Original photograph is the only guide; no new angle or pose. Retain only the single primary foreground model; remove residual background fragments or any other person left in the cutout. Keep the primary model's exact face orientation and gaze, even if the face looks more toward the camera than the torso. Remove unwanted handheld bags, purses or luggage while keeping every visible hand and arm in exactly the original position. Do not introduce a bag."
     }
+  },
+  {
+    "index": 4182,
+    "provider": "original",
+    "source": "dries24",
+    "sourceFrame": 13128,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/dries24-hd-61.webp",
+    "originTile": 3
+  },
+  {
+    "index": 4183,
+    "provider": "original",
+    "source": "dries24",
+    "sourceFrame": 13129,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/dries24-hd-62.webp",
+    "originTile": 0
+  },
+  {
+    "index": 4184,
+    "provider": "original",
+    "source": "dries24",
+    "sourceFrame": 13130,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/dries24-hd-62.webp",
+    "originTile": 1
   },
   {
     "index": 4188,
@@ -36348,6 +36510,33 @@
     }
   },
   {
+    "index": 5639,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 2781,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/shallow24-hd-03.webp",
+    "originTile": 1
+  },
+  {
+    "index": 5640,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 2782,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/shallow24-hd-03.webp",
+    "originTile": 2
+  },
+  {
+    "index": 5641,
+    "provider": "original",
+    "source": "hermes24",
+    "sourceFrame": 2783,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/shallow24-hd-03.webp",
+    "originTile": 3
+  },
+  {
     "index": 5646,
     "provider": "built-in-gpt",
     "source": "hermes24",
@@ -37206,6 +37395,42 @@
       "index": 5794,
       "prompt": "Use case: identity-preserve. Edit target: the single supplied runway photograph. Conservative high-fidelity photo restoration and upscale ONLY: clean compression artifacts and recover fabric/hair detail, clean gray cutout fringing. Preserve exact normalized full-body silhouette, person position and scale, face/head location, torso tilt, viewpoint and facing angle, anatomical left/right identities, knee/ankle/heel/toe positions, shoe orientation, leg overlap and foot placement. Do not improve posture, change gait, camera or body proportions. Retain the same outfit, colors, lighting and shoes. Do not add accessories or invent hidden anatomy. 2:3 portrait, full body. Genuine clean transparent alpha background; no shadow, floor, glow, halo, text or mannequin. Source frame ID 5794. Same near-front oblique view, dark teal jacket, red floral patterned shirt, dark trousers and original shoes; keep the head tilt and expression."
     }
+  },
+  {
+    "index": 5796,
+    "provider": "original",
+    "source": "pradass14",
+    "sourceFrame": 354,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/shallowss14-hd-01.webp",
+    "originTile": 0
+  },
+  {
+    "index": 5797,
+    "provider": "original",
+    "source": "pradass14",
+    "sourceFrame": 355,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/shallowss14-hd-01.webp",
+    "originTile": 1
+  },
+  {
+    "index": 5798,
+    "provider": "original",
+    "source": "pradass14",
+    "sourceFrame": 356,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/shallowss14-hd-01.webp",
+    "originTile": 2
+  },
+  {
+    "index": 5799,
+    "provider": "original",
+    "source": "pradass14",
+    "sourceFrame": 357,
+    "originRef": "c8d352ef",
+    "originPath": "pages/runway-walk/media/angles/shallowss14-hd-01.webp",
+    "originTile": 3
   },
   {
     "index": 5805,
