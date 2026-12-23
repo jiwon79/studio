@@ -9,8 +9,8 @@ const phases:Record<string,number>=strides.photos,exceptions:Record<string,numbe
 const loop=(yaw:number)=>directions[yaw].flatMap(cut=>typeof cut==='number'?[cut,cut+1,cut+2]:cut);
 const steady=Array.from({length:300},(_,tick)=>clockPhase(tick)),source=steady.map((_,tick)=>tick);
 
-// These five kept their earlier edit, where 4 to 12 of 100 outfit changes step back.
-const reviewed:number[]=schedule.rhythmReview.yaws,earlier=[60,70,75,85,90];
+// These two kept their earlier edit, where 4 and 8 of 100 outfit changes step back.
+const reviewed:number[]=schedule.rhythmReview.yaws,earlier=[60,90];
 test('the review covers every view that was edited to the measured stride',()=>expect(reviewed).toEqual(Object.keys(directions).map(Number).filter(yaw=>!earlier.includes(yaw)).sort((a,b)=>a-b)));
 test.each(reviewed)('the walk keeps stepping forwards at %i°',yaw=>{
  expect(strides.assetVersion).toBe(data.assetVersion);
