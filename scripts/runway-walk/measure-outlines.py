@@ -14,6 +14,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2] / 'pages/runway-walk'
 LIBRARY = ROOT / 'assets/quality'
 OPAQUE, MIN_ROW, MAX_TILT = 100, 3, 8
+# Share of the figure that is a tall hat rather than a head. Matching the top of
+# the hat to other people's hair would shrink the wearer.
+TALL_HATS = {'prada-look-26': .073, 'prada-look-186': .073, 'prada-look-318': .039}
 
 
 def extremes(mask, side):
@@ -30,11 +33,12 @@ def extremes(mask, side):
     return found
 
 
-def measure(row):
+def measure(row, look):
     with Image.open(LIBRARY / row['file']) as image:
         mask = np.asarray(image.convert('RGBA'))[:, :, 3] > OPAQUE
     unit, fit = 512 / mask.shape[1], row['registration']
     rows = np.where(mask.sum(1) >= MIN_ROW)[0]
+    rows = rows[rows >= rows[0] + round(TALL_HATS.get(look, 0) * (rows[-1] - rows[0]))]
     mask[:rows[0]] = mask[rows[-1] + 1:] = False
     head = np.where(mask[rows[0]:rows[0] + max(1, (rows[-1] - rows[0]) // 10)])
 
@@ -50,8 +54,10 @@ def measure(row):
 
 if __name__ == '__main__':
     manifest = json.loads((LIBRARY / 'manifest.json').read_text())
+    frames = json.loads((ROOT / 'angles.json').read_text())['frames']
+    looks = [frames[row['index']].get('look') for row in manifest['frames']]
     with ProcessPoolExecutor() as pool:
-        photos = dict(pool.map(measure, manifest['frames'], chunksize=16))
+        photos = dict(pool.map(measure, manifest['frames'], looks, chunksize=16))
     output = {'version': 'photo-outlines-v1', 'assetVersion': manifest['assetVersion'], 'photos': photos}
     (ROOT / 'photo-outlines.json').write_text(json.dumps(output, separators=(',', ':')) + '\n')
     print(f'{len(photos)} photographs measured')

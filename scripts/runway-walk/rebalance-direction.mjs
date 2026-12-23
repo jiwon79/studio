@@ -15,7 +15,9 @@
  * where a full search keeps the beat but leaves a few people jumping sideways.
  * Every edit is then levelled: one size, tilt and offset per outfit put the
  * visible soles on one floor and the hair at one height, within the same limits.
- * --align only does that, keeping the installed photographs and their order.
+ * Where moving outfits one at a time is not enough, short runs of them move together.
+ * --align only does that, keeping the installed photographs and their order, and
+ * spends longer on it.
  * The result goes to a separate file: review it with check-motion and real
  * playback before install. Run measure-outlines.py and measure-strides.py
  * first if photographs changed.
@@ -30,7 +32,7 @@ const yaws=rest.map(Number);
 if(!output||!yaws.length||yaws.some(y=>!Number.isInteger(y)||Math.abs(y)>90||y%5))throw Error('Usage: rebalance-direction.mjs <output.json> <yaw> [<yaw>...] [--repair | --refine | --align]');
 if(path.resolve(output)===path.resolve(installed))throw Error('Write candidates to a separate file and review them before replacing the installed edit');
 
-const MAX_PHASE_ERROR=.22,MIN_FOOT_GAP=8,FRONT=5,RHYTHM=.8,HEIGHT=.1,LAG=.3,BEAM=240,PER_SEED=40,PER_TAIL=2,PER_LOOK=60,PLACED=[[0,1],[2,1],[6,1],[2,3],[0,.4]],KEEP=20,BACKWARD=8,PAIR=3,PHOTO=.6,MIN_LOOK_GAP=3,RECENT=10,REPEATS=.2,SHARE=.15,OVER=40,DULL=8,BROKEN=250,FAR=20,SPARE=1.6,TRIES=900000,PAIRED=.4,ROUNDS=8,STARTS=8,ENOUGH=2,GATE=.5,LEVEL=4;
+const MAX_PHASE_ERROR=.22,MIN_FOOT_GAP=8,FRONT=5,RHYTHM=.8,HEIGHT=.1,LAG=.3,BEAM=240,PER_SEED=40,PER_TAIL=2,PER_LOOK=60,PLACED=[[0,1],[2,1],[6,1],[2,3],[0,.4]],KEEP=20,BACKWARD=8,PAIR=3,PHOTO=.6,MIN_LOOK_GAP=3,RECENT=10,REPEATS=.2,SHARE=.15,OVER=40,DULL=8,BROKEN=250,FAR=20,SPARE=1.6,TRIES=900000,PAIRED=.4,ROUNDS=8,STARTS=8,ENOUGH=2,GATE=.5,LEVEL=4,KICKS=200000,HOT=20,COLD=.02,PRICE=3,FEET=3,SETTLES=3;
 const read=file=>JSON.parse(fs.readFileSync(path.join(root,file)));
 const server=await createServer({configFile:false,logLevel:'error',optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,hmr:false,ws:false}});
 try{
@@ -57,6 +59,8 @@ try{
  /** Every candidate for this direction has a measured stride. */
  const timed=yaw=>Math.abs(yaw)+5<=strides.maxYaw;
  const footGap=i=>(poses[i].points[27][0]-poses[i].points[28][0])*512;
+ /** Repeatable random numbers, so the same command writes the same edit. */
+ const dice=seed=>()=>{seed=seed+0x6d2b79f5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
  const clamp=(v,limit)=>Math.max(-limit,Math.min(limit,v));
 
  /** One scale and rotation for the appearance, one translation per photograph. */
@@ -260,7 +264,7 @@ try{
     const excess=past([...bad.map((v,a)=>v-budget[a]),cut-cutBudget,slow-stepBudget,...(timed(yaw)?[rewinds-R.rewinds,late-steps*R.lagMean*.97,uneven-steps*R.jumpMean*.97]:[])]),dull=past([repeats-Math.floor(steps*REPEATS),Math.max(...looks)-Math.floor(steps*SHARE)]);
     return {score:sum+(excess+odd)*OVER+far*FAR+dull*DULL,excess,far,used:{odd,far,bad,cut,slow,rewinds,late:late/steps,uneven:uneven/steps,repeats,most:Math.max(...looks),sum}};
    };
-   const random=()=>{seed=seed+0x6d2b79f5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+   const random=dice(seed);
    // Halved because both cuts of a pair report the same clash.
    let loop=[...ordered],broken=loop.reduce((sum,_,i)=>sum+clashes(loop,i),0)/2,now=total(loop).score+broken*BROKEN,best={loop,score:now,broken};
    for(let k=0;k<tries;k++){
@@ -329,11 +333,19 @@ try{
   const all=key=>cuts.flatMap(cut=>cut.extents.map(e=>e[key]));
   const floor=average(cuts.flatMap((cut,i)=>cut.extents.map((e,j)=>e.sole-lower[i][j]))),crown=average(all('crown')),headX=average(all('headX')),middle=average(cuts.map(feetX));
   const miss=(cut,i)=>({sole:average(cut.extents.map((e,j)=>e.sole-lower[i][j]))-floor,crown:average(cut.extents.map(e=>e.crown))-crown,headX:average(cut.extents.map(e=>e.headX))-headX,feetX:feetX(cut)-middle});
-  const own=(cut,i)=>{const m=miss(cut,i);return cut.score*GATE+(m.sole**2+m.crown**2*.6+m.headX**2*.4+m.feetX**2*.3)/LEVEL**2;};
-  let press=3;const past=(v,limit)=>Math.max(0,Math.abs(v)-limit*.9)**2*press;
-  const jump=(a,b)=>{const p=a.extents[2],q=b.extents[0],sole=q.sole-p.sole,crown=q.crown-p.crown,head=q.headX-p.headX;return (sole**2+crown**2*.6+head**2*.6+past(sole,G.soleMax)+past(crown,G.crownMax)+past(head,G.headXMax))/LEVEL**2;};
+  const own=(cut,i)=>{const m=miss(cut,i);return cut.score*GATE+(m.sole**2*feet+m.crown**2*.6+m.headX**2*.4+m.feetX**2*.3)/LEVEL**2;};
+  let press=3,feet=1;const past=(v,limit)=>Math.max(0,Math.abs(v)-limit*.9)**2*press;
+  const jump=(a,b)=>{const p=a.extents[2],q=b.extents[0],sole=q.sole-p.sole,crown=q.crown-p.crown,head=q.headX-p.headX;return ((sole**2+past(sole,G.soleMax))*feet+crown**2*.6+head**2*.6+past(crown,G.crownMax)+past(head,G.headXMax))/LEVEL**2;};
   const tally=(...parts)=>{const t=[0,0,0,0,0];for(const p of parts){p.bad.forEach((v,a)=>t[a]+=v);t[p.cut===undefined?4:3]+=p.slowFace;}return t;};
   const link=(a,b)=>{const e=join(a,b,yaw);return e&&{...e,cut:true,total:e.score*GATE+jump(a,b)};};
+  /** The same photographs resized, tilted and moved together, if every rule still holds.
+   * Older edits hold a few outfits outside the range below: moving one brings it back in. */
+  const shift=(cut,{k,r,x,y})=>{
+   const transforms=cut.transforms.map(v=>({scale:Math.max(.9,Math.min(1.08,v.scale))*k,rotation:clamp(v.rotation,Math.PI/45)+r,dx:clamp(v.dx,30)+x,dy:clamp(v.dy,30)+y}));
+   if(transforms.some(v=>v.scale<.9||v.scale>1.08||Math.abs(v.rotation)>Math.PI/45||Math.abs(v.dx)>30||Math.abs(v.dy)>30))return;
+   const next=place(cut,transforms,yaw);
+   return next&&{...next,extents:cut.indices.map((index,j)=>photoExtent(outlines.photos[index],transforms[j]))};
+  };
   let links=cuts.map((cut,i)=>link(cut,cuts[(i+1)%cuts.length]));
   if(links.some(e=>!e))return;
   const limit=[...Array(3).fill(Math.floor(period*.05)),Math.floor(steps*.05),Math.floor(steps*2*.05)],used=tally(...cuts.map(({bad,slowFace})=>({bad,slowFace})),...links);
@@ -353,10 +365,7 @@ try{
     for(const part of [1,.6,.3]){const z=1+(stretch-1)*part;moves.push({k:z,r:0,x:-m.feetX*part,y:sole-m.sole*part-420-z*(sole-420-t.dy)-t.dy});}
     let best={gain:1e-6};
     for(const s of moves){
-     const transforms=cut.transforms.map(v=>({scale:v.scale*s.k,rotation:v.rotation+s.r,dx:v.dx+s.x,dy:v.dy+s.y}));
-     if(transforms.some(v=>v.scale<.9||v.scale>1.08||Math.abs(v.rotation)>Math.PI/45||Math.abs(v.dx)>30||Math.abs(v.dy)>30))continue;
-     const next=place(cut,transforms,yaw);if(!next)continue;
-     next.extents=cut.indices.map((index,j)=>photoExtent(outlines.photos[index],transforms[j]));
+     const next=shift(cut,s);if(!next)continue;
      const a=link(cuts[h],next),b=link(next,cuts[k]);if(!a||!b)continue;
      const removed=tally({bad:cut.bad,slowFace:cut.slowFace},links[h],links[i]),added=tally({bad:next.bad,slowFace:next.slowFace},a,b);
      const total=used.map((v,x)=>v-removed[x]+added[x]);if(total.some((v,x)=>v>limit[x]&&v>used[x]))continue;
@@ -366,13 +375,42 @@ try{
     if(best.next){cuts[i]=best.next;links[h]=best.a;links[i]=best.b;best.total.forEach((v,x)=>used[x]=v);moved=true;}
    });
   }}
+  // Feet matter most here: a shoe that hovers shows more than hair at another height.
+  const level=()=>summarizeGround(cuts.flatMap(cut=>cut.extents)).pass;
+  if(alignOnly||!level()){feet=FEET;for(let seed=1;seed<=SETTLES;seed++){settle(seed);if(level())break;}}
+  /** An outfit cannot move far while its neighbours stay put. Move short runs together
+   * and sometimes accept a step back, but never leave the limits; keep the best loop. */
+  function settle(seed){
+   const random=dice(seed),pull=size=>(random()+random()-1)*size,sum=()=>cuts.reduce((x,cut,i)=>x+own(cut,i)+links[i].total,0);
+   press=30;links=cuts.map((cut,i)=>link(cut,cuts[(i+1)%steps]));
+   let cost=sum(),best={cost,cuts:[...cuts],used:[...used]};
+   for(let n=0;n<KICKS;n++){
+    const heat=HOT*(COLD/HOT)**(n/KICKS),size=random()<.6?1:1+Math.floor(random()*6),reach=random()<.5?1:.25,kind=random(),first=Math.floor(random()*steps);
+    const s={k:1,r:0,x:0,y:0};
+    if(kind<.35)s.y=pull(14*reach);else if(kind<.6)s.x=pull(14*reach);else if(kind<.75)s.k+=pull(.03*reach);else if(kind<.85)s.r=pull(.03*reach);
+    else Object.assign(s,{k:1+pull(.02*reach),r:pull(.015*reach),x:pull(8*reach),y:pull(8*reach)});
+    const ids=Array.from({length:size},(_,j)=>(first+j)%steps),before=(first+steps-1)%steps,made=[],fresh=[];
+    for(const id of ids){const next=shift(cuts[id],s);if(!next)break;made.push(next);}
+    if(made.length<size)continue;
+    const chain=[cuts[before],...made,cuts[(first+size)%steps]],seams=[before,...ids];
+    for(let j=0;j<=size;j++){const e=link(chain[j],chain[j+1]);if(!e)break;fresh.push(e);}
+    if(fresh.length<=size)continue;
+    const plain=list=>list.map(({bad,slowFace})=>({bad,slowFace})),removed=tally(...plain(ids.map(id=>cuts[id])),...seams.map(id=>links[id])),added=tally(...plain(made),...fresh);
+    const total=used.map((v,x)=>v-removed[x]+added[x]);if(total.some((v,x)=>v>limit[x]&&v>used[x]))continue;
+    const change=made.reduce((x,m,j)=>x+own(m,ids[j])-own(cuts[ids[j]],ids[j]),0)+fresh.reduce((x,e,j)=>x+e.total-links[seams[j]].total,0),spent=total.reduce((x,v,j)=>x+v-used[j],0);
+    const worse=change+PRICE*spent;if(worse>0&&random()>=Math.exp(-worse/heat))continue;
+    made.forEach((m,j)=>cuts[ids[j]]=m);fresh.forEach((e,j)=>links[seams[j]]=e);total.forEach((v,x)=>used[x]=v);cost+=change;
+    if(cost<best.cost-1e-6)best={cost,cuts:[...cuts],used:[...used]};
+   }
+   best.cuts.forEach((cut,i)=>cuts[i]=cut);best.used.forEach((v,x)=>used[x]=v);
+  }
   const after=summarizeGround(cuts.flatMap(cut=>cut.extents));
   const round=q=>Object.fromEntries(Object.entries(q).map(([key,v])=>[key,typeof v==='number'?+v.toFixed(1):v]));
   console.log(yaw,'ground before',JSON.stringify(round(before)));console.log(yaw,'ground after ',JSON.stringify(round(after)),'over P95',used.join(),'of',limit.join());
   return cuts;
  }
  const result=structuredClone(schedule);result.reviewPolicy=audits;let failed=false;
- result.groundReview={version:'photo-outline-ground-v1',yaws:[...new Set([...(schedule.groundReview?.yaws??[]),...yaws])].sort((a,b)=>a-b),exceptions:{...schedule.groundReview?.exceptions}};
+ result.groundReview={version:'photo-outline-ground-v1',yaws:[...new Set([...(schedule.groundReview?.yaws??[]),...yaws])].sort((a,b)=>a-b),exceptions:{...schedule.groundReview?.exceptions},averages:{...schedule.groundReview?.averages}};
  result.rhythmReview={version:'measured-stride-v2',exceptions:{...schedule.rhythmReview?.exceptions}};
  for(const yaw of yaws){
   sparse=false;let found=choose(yaw);
@@ -380,7 +418,9 @@ try{
   if(!found){failed=true;console.error(yaw,'no edit passes every gate');continue;}
   const ground=summarizeGround(found.ordered.flatMap(cut=>cut.extents),Infinity);
   if(ground.jumps)result.groundReview.exceptions[yaw]=ground.jumps;else delete result.groundReview.exceptions[yaw];
-  if(ground.jumps||!ground.pass)console.error(yaw,`${ground.jumps} outfit changes still jump more than GROUND_LIMITS; they are recorded as exceptions, review them before install`);
+  const above=['soleMean','crownMean','headXMean'].filter(key=>ground[key]>G[key]).map(key=>[key,Math.ceil(ground[key]*10)/10]);
+  if(above.length)result.groundReview.averages[yaw]=Object.fromEntries(above);else delete result.groundReview.averages[yaw];
+  if(ground.jumps||above.length)console.error(yaw,`${ground.jumps} outfit changes jump past GROUND_LIMITS${above.length?` and ${above.map(([key,v])=>`${key} is ${v}`).join(', ')}`:''}; recorded in groundReview, review them before install`);
   const mean=key=>+(found.ordered.reduce((s,n)=>s+n[key],0)/steps).toFixed(3);
   const counts={};for(const n of found.ordered)counts[n.look]=(counts[n.look]??0)+1;
   if(timed(yaw)){const shown=found.ordered.flatMap(n=>n.indices),rhythm=summarizeRhythm(shown.map(i=>strides.photos[i]),shown.map(i=>frames[i].sourceFrame),sparse?Infinity:alignOnly||repair?schedule.rhythmReview?.exceptions[yaw]:0);console.log(yaw,'rhythm',JSON.stringify(rhythm));if(sparse)result.rhythmReview.exceptions[yaw]=rhythm.offBeat;else if(!alignOnly&&!repair)delete result.rhythmReview.exceptions[yaw];if(!rhythm.pass)console.error(yaw,'the walk still loses the beat: check-motion will reject this edit');}

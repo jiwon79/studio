@@ -20,8 +20,9 @@ export function referenceGround(phase:number,yaw:number){
 }
 /** Include the loop's last-to-first cut. Movement inside one outfit is real.
  * `exceptions` is the number of cuts recorded as jumping past a maximum in a direction
- * where no closer pair was photographed; the averages still apply. */
-export function summarizeGround(extents:readonly Extent[],exceptions=0,appearance=3){
+ * where the photographs cannot be brought closer within the motion limits. `averages`
+ * holds the averages recorded where even those stay above the limit. */
+export function summarizeGround(extents:readonly Extent[],exceptions=0,averages:Partial<Record<keyof typeof GROUND_LIMITS,number>>={},appearance=3){
  const cuts=extents.flatMap((now,i)=>{
   if(i%appearance)return [];
   const last=extents[(i+extents.length-1)%extents.length];
@@ -30,5 +31,5 @@ export function summarizeGround(extents:readonly Extent[],exceptions=0,appearanc
  const mean=(key:keyof Extent)=>cuts.reduce((sum,cut)=>sum+cut[key],0)/cuts.length,max=(key:keyof Extent)=>Math.max(...cuts.map(cut=>cut[key]));
  const quality={soleMean:mean('sole'),soleMax:max('sole'),crownMean:mean('crown'),crownMax:max('crown'),headXMean:mean('headX'),headXMax:max('headX')};
  const jumps=cuts.filter(cut=>cut.sole>GROUND_LIMITS.soleMax||cut.crown>GROUND_LIMITS.crownMax||cut.headX>GROUND_LIMITS.headXMax).length;
- return {...quality,jumps,pass:jumps<=exceptions&&(['soleMean','crownMean','headXMean'] as const).every(key=>quality[key]<=GROUND_LIMITS[key])};
+ return {...quality,jumps,pass:jumps<=exceptions&&(['soleMean','crownMean','headXMean'] as const).every(key=>quality[key]<=(averages[key]??GROUND_LIMITS[key]))};
 }
