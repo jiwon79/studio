@@ -1,4 +1,4 @@
-"""Measure the moment of the stride in each photograph up to 35 degrees off the front.
+"""Measure the moment of the stride in each photograph.
 
 reference-matches.json fits a mannequin whose feet separate about twice as far
 as these walkers' feet do from the front, which shifts and stretches the phase.
@@ -8,7 +8,8 @@ Phases keep the mannequin's origin, so they compare with the artwork's clock.
 
 From the front only heights show the stride. Beyond it the feet also separate
 sideways, so a second pass fits a leg motion that changes with the viewing angle
-and continues from the front phases: every view then shares one clock.
+and continues from the front phases, and a third does the same up to the side
+views: every view then shares one clock.
 """
 from collections import defaultdict
 from pathlib import Path
@@ -20,9 +21,15 @@ MAX_YAW, MAX_GAP, MIN_FRAMES, SHAPE_FRAMES = 12, 4, 5, 14
 FPS, HARMONICS, CADENCE, CADENCE_SPREAD, MAX_ERROR = 25, 3, .95, .08, .05
 CADENCES, OFFSETS = np.arange(.80, 1.13, .01), np.arange(0, 1, .01)
 CYCLE_TICKS = 100 / 3
-# Photographs a little outside the reviewed range steady the shared motion at its edge.
-TURNED_YAW, FIT_YAW, YAW_BANDS = 35, 45, np.arange(-45, 46, 10)
+# Largest angle kept and fitted by each later pass. Photographs a little outside
+# the kept range steady the shared motion at its edge.
+PASSES = ((35, 45), (95, 95))
+BAND = 10
 TURNED_ERROR, ANCHOR = .03, .004
+# Ticks within which separate readings of one walker count as the same moment.
+AGREE, AGREE_FRAMES = 2, 24
+# Source frames within which a few separate photographs may continue a measured walk.
+REACH = 25
 
 
 def read(name):
@@ -56,7 +63,7 @@ def fit(seconds, signal, shape):
     return best
 
 
-def split_runs(frames, max_yaw):
+def split_runs(frames, max_yaw, fewest=MIN_FRAMES):
     """Unbroken stretches of one walker: photograph numbers and their seconds."""
     clips, runs = defaultdict(list), []
     for index, frame in enumerate(frames):
@@ -66,7 +73,7 @@ def split_runs(frames, max_yaw):
         indices = np.array(sorted(indices, key=lambda i: frames[i]['sourceFrame']))
         at = np.array([frames[i]['sourceFrame'] for i in indices])
         for run in np.split(np.arange(len(at)), np.where(np.diff(at) > MAX_GAP)[0] + 1):
-            if len(run) >= MIN_FRAMES:
+            if len(run) >= fewest:
                 runs.append((indices[run], (at[run] - at[run[0]]) / FPS))
     return runs
 
@@ -112,27 +119,70 @@ def turned_waves(phase, yaw):
 
 
 def fit_turned(run, shape, clarity, usual, cadences=CADENCES, offsets=OFFSETS):
-    """Best steady cadence and start for one run; front photographs hold it in place."""
-    seconds, signal, yaw, front = run['seconds'], run['signal'], run['yaw'], run['front']
+    """Best steady cadence and start for one run; photographs already measured hold it in place."""
+    seconds, signal, yaw, known, bands = run['seconds'], run['signal'], run['yaw'], run['known'], run['bands']
     phase = cadences[:, None, None] * seconds + offsets[None, :, None]
     model = turned_waves(phase, yaw) @ shape
-    weight = np.stack([np.interp(yaw, YAW_BANDS, clarity[:, axis]) for axis in range(6)], -1)
+    weight = np.stack([np.interp(yaw, bands, clarity[:, axis]) for axis in range(6)], -1)
     size = np.clip((model * signal * weight).sum((-1, -2)) / np.maximum(1e-9, (model * model * weight).sum((-1, -2))), .4, 1.8)
     miss = np.abs(signal - size[..., None, None] * model) / size[..., None, None]
     error = (np.where(miss < .2, miss ** 2, .2 * (2 * miss - .2)) * weight).mean((-1, -2))
     total = error + (((cadences - usual) / CADENCE_SPREAD) ** 2 * .003 / max(.3, seconds[-1] * usual))[:, None]
-    held = ~np.isnan(front)
+    held = ~np.isnan(known)
     if held.any():
-        total = total + ANCHOR * (np.minimum(3, np.abs(signed(phase[..., held] - front[held])) * CYCLE_TICKS) ** 2).mean(-1) * held.mean()
+        total = total + ANCHOR * (np.minimum(3, np.abs(signed(phase[..., held] - known[held])) * CYCLE_TICKS) ** 2).mean(-1) * held.mean()
     c, o = np.unravel_index(total.argmin(), total.shape)
     if cadences is CADENCES and len(seconds) >= SHAPE_FRAMES:
         return fit_turned(run, shape, clarity, usual, cadences[c] + np.arange(-.008, .0081, .002), offsets[o] + np.arange(-.01, .0101, .0025))
     return {'cadence': cadences[c], 'error': error[c, o], 'size': size[c, o], 'phase': (cadences[c] * seconds + offsets[o]) % 1}
 
 
-def turned_strides(frames, poses, labels, front):
-    runs = [{'indices': indices, 'seconds': seconds, 'yaw': np.array([frames[i]['yaw'] for i in indices]), 'signal': np.array([turned_legs(poses[i]['points']) for i in indices]), 'front': np.array([front.get(int(i), np.nan) for i in indices]), 'phase': np.array([front.get(int(i), labels[i]) for i in indices]), 'size': 1, 'error': 0} for indices, seconds in split_runs(frames, FIT_YAW)]
-    clarity, usual = np.ones((len(YAW_BANDS), 6)), CADENCE
+def confirmed(run, labels, shape, clarity, usual):
+    """Short steps or a long coat fit loosely. Such a run still counts when each half
+    alone leads into the other and the mannequin names the same moments."""
+    count = len(run['indices'])
+    if count < AGREE_FRAMES:
+        return False
+    middle, seconds = count // 2, run['seconds']
+    halves = [fit_turned({**run, 'seconds': seconds[part] - seconds[part][0], 'signal': run['signal'][part], 'yaw': run['yaw'][part], 'known': np.full(len(seconds[part]), np.nan)}, shape, clarity, usual) for part in (slice(middle), slice(middle, None))]
+    seam = signed(halves[1]['phase'][0] - halves[0]['phase'][-1] - (seconds[middle] - seconds[middle - 1]) * run['cadence'])
+    apart = np.abs(signed(run['phase'] - np.array([labels[i] for i in run['indices']])))
+    return max(abs(seam), np.percentile(apart, 90)) * CYCLE_TICKS <= AGREE
+
+
+def turned_run(frames, poses, indices, seconds, measured, bands):
+    return {'bands': bands, 'indices': indices, 'seconds': seconds, 'yaw': np.array([frames[i]['yaw'] for i in indices]), 'signal': np.array([turned_legs(poses[i]['points']) for i in indices]), 'known': np.array([measured.get(int(i), np.nan) for i in indices])}
+
+
+def continued(frames, poses, measured, motion, fit_yaw):
+    """Three or four photographs cannot show a stride alone. Fit them together with the
+    same walker's measured ones nearby and keep them when one steady walk explains both."""
+    shape, clarity, usual, bands = motion
+    walks, found = defaultdict(list), {}
+    for index in measured:
+        walks[frames[index]['clip']].append(index)
+    for indices, _ in split_runs(frames, fit_yaw, 3):
+        if len(indices) >= MIN_FRAMES or any(int(i) in measured for i in indices):
+            continue
+        first, last = frames[indices[0]]['sourceFrame'], frames[indices[-1]]['sourceFrame']
+        nearby = [i for i in walks[frames[indices[0]]['clip']] if first - REACH <= frames[i]['sourceFrame'] <= last + REACH and abs(frames[i]['yaw']) <= fit_yaw]
+        if len(nearby) < MIN_FRAMES:
+            continue
+        both = np.array(sorted([*nearby, *map(int, indices)], key=lambda i: frames[i]['sourceFrame']))
+        at = np.array([frames[i]['sourceFrame'] for i in both])
+        run = turned_run(frames, poses, both, (at - at[0]) / FPS, measured, bands)
+        best, held = fit_turned(run, shape, clarity, usual), ~np.isnan(run['known'])
+        moved = np.abs(signed(best['phase'][held] - run['known'][held])).max() * CYCLE_TICKS
+        if best['error'] <= TURNED_ERROR and moved <= AGREE:
+            found.update({int(i): float(phase) for i, phase in zip(both, best['phase']) if int(i) not in measured})
+            print('continued:', frames[both[0]]['clip'], len(indices), 'frames', round(float(best['error']), 3), 'moved', round(float(moved), 1))
+    return found
+
+
+def turned_strides(frames, poses, labels, measured, keep_yaw, fit_yaw):
+    bands = np.arange(-fit_yaw, fit_yaw + 1, BAND)
+    runs = [{**turned_run(frames, poses, indices, seconds, measured, bands), 'phase': np.array([measured.get(int(i), labels[i]) for i in indices]), 'size': 1, 'error': 0} for indices, seconds in split_runs(frames, fit_yaw)]
+    clarity, usual = np.ones((len(bands), 6)), CADENCE
     for turn in range(6):
         rows = [r for r in runs if len(r['indices']) >= SHAPE_FRAMES and r['error'] < 2 * TURNED_ERROR]
         seen, signal, yaw = np.vstack([turned_waves(r['phase'], r['yaw']) for r in rows]), np.vstack([r['signal'] / r['size'] for r in rows]), np.concatenate([r['yaw'] for r in rows])
@@ -145,7 +195,7 @@ def turned_strides(frames, poses, labels, front):
         if turn:
             # Trust each joint direction by how closely the walkers agree on it from there.
             rest = np.abs(seen @ shape - signal)
-            for band, centre in enumerate(YAW_BANDS):
+            for band, centre in enumerate(bands):
                 near = np.abs(yaw - centre) <= 8
                 if near.sum() > 30:
                     clarity[band] = 1 / (np.median(rest[near], 0) ** 2 * 2.2 + .02 ** 2)
@@ -158,9 +208,10 @@ def turned_strides(frames, poses, labels, front):
             r['size'] /= middle
         usual = np.median([r['cadence'] for r in runs if len(r['indices']) >= 25])
     for r in runs:
-        if r['error'] > TURNED_ERROR:
-            print('left out, legs too unclear:', frames[r['indices'][0]]['clip'], len(r['indices']), 'frames', round(float(r['error']), 3))
-    return {int(i): float(phase) for r in runs if r['error'] <= TURNED_ERROR for i, phase in zip(r['indices'], r['phase']) if abs(frames[i]['yaw']) <= TURNED_YAW}
+        r['clear'] = r['error'] <= TURNED_ERROR or confirmed(r, labels, shape, clarity, usual)
+        if not r['clear']:
+            print(f'within {keep_yaw}: left out, legs too unclear:', frames[r['indices'][0]]['clip'], len(r['indices']), 'frames', round(float(r['error']), 3))
+    return {int(i): float(phase) for r in runs if r['clear'] for i, phase in zip(r['indices'], r['phase']) if abs(frames[i]['yaw']) <= keep_yaw}, (shape, clarity, usual, bands)
 
 
 def main():
@@ -168,9 +219,13 @@ def main():
     frames, labels = data['frames'], [f['phase'] for f in read('reference-matches.json')['frames']]
     library = {row['index'] for row in read('assets/quality/manifest.json')['frames']}
     front = front_strides(frames, poses, labels)
-    strides = {**turned_strides(frames, poses, labels, front), **front}
+    strides = front
+    for keep_yaw, fit_yaw in PASSES:
+        turned, motion = turned_strides(frames, poses, labels, strides, keep_yaw, fit_yaw)
+        strides = {**turned, **strides}
+    strides.update(continued(frames, poses, strides, motion, fit_yaw))
     photos = {index: round(strides[index] % 1, 4) for index in sorted(strides) if index in library}
-    output = {'version': 'shared-leg-motion-v2', 'assetVersion': data['assetVersion'], 'maxYaw': TURNED_YAW, 'photos': photos}
+    output = {'version': 'shared-leg-motion-v3', 'assetVersion': data['assetVersion'], 'maxYaw': PASSES[-1][0], 'photos': photos}
     (ROOT / 'photo-strides.json').write_text(json.dumps(output, separators=(',', ':')) + '\n')
     print(f'{len(photos)} photographs, {sum(index in front for index in photos)} of them from the front pass')
 

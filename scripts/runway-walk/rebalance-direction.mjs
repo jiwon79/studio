@@ -4,9 +4,9 @@
  *
  * Every candidate must pass the same per-transition limits that check-motion
  * enforces on the installed edit; variety only ranks paths that already pass.
- * Within 30 degrees of the front, where photo-strides.json holds the measured
- * stride of each photograph, the feet must also keep the beat: no skipped source
- * photograph and little hurry or hesitation where outfits change. Where too few
+ * The feet must also keep the beat of the stride measured in photo-strides.json:
+ * no skipped source photograph and little hurry or hesitation where outfits
+ * change. Directions edited this way are listed in rhythmReview. Where too few
  * walkers were photographed at some moment, the edit with the fewest exceptions is
  * kept and their number recorded in rhythmReview.
  * --repair keeps the installed edit and replaces the cuts containing photographs
@@ -32,7 +32,7 @@ const yaws=rest.map(Number);
 if(!output||!yaws.length||yaws.some(y=>!Number.isInteger(y)||Math.abs(y)>90||y%5))throw Error('Usage: rebalance-direction.mjs <output.json> <yaw> [<yaw>...] [--repair | --refine | --align]');
 if(path.resolve(output)===path.resolve(installed))throw Error('Write candidates to a separate file and review them before replacing the installed edit');
 
-const MAX_PHASE_ERROR=.22,MIN_FOOT_GAP=8,FRONT=5,RHYTHM=.8,HEIGHT=.1,LAG=.3,BEAM=240,PER_SEED=40,PER_TAIL=2,PER_LOOK=60,PLACED=[[0,1],[2,1],[6,1],[2,3],[0,.4]],KEEP=20,BACKWARD=8,PAIR=3,PHOTO=.6,MIN_LOOK_GAP=3,RECENT=10,REPEATS=.2,SHARE=.15,OVER=40,DULL=8,BROKEN=250,FAR=20,SPARE=1.6,TRIES=900000,PAIRED=.4,ROUNDS=8,STARTS=8,ENOUGH=2,GATE=.5,LEVEL=4,KICKS=200000,HOT=20,COLD=.02,PRICE=3,FEET=3,SETTLES=3;
+const MAX_PHASE_ERROR=.22,MIN_FOOT_GAP=8,FRONT=5,RHYTHM=.8,HEIGHT=.1,LAG=.3,BEAM=240,PER_SEED=40,PER_TAIL=2,PER_LOOK=60,PLACED=[[0,1],[2,1],[6,1],[2,3],[0,.4]],KEEP=20,BACKWARD=8,PAIR=3,PHOTO=.6,MIN_LOOK_GAP=3,RECENT=10,REPEATS=.2,SHARE=.15,OVER=40,DULL=8,BROKEN=250,FAR=20,SPARE=1.6,TRIES=900000,PAIRED=.4,ROUNDS=8,STARTS=8,ENOUGH=2,GATE=.5,LEVEL=4,KICKS=200000,HOT=20,COLD=.02,PRICE=3,FEET=3,SETTLES=3,SAFE=.999;
 const read=file=>JSON.parse(fs.readFileSync(path.join(root,file)));
 const server=await createServer({configFile:false,logLevel:'error',optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,hmr:false,ws:false}});
 try{
@@ -92,7 +92,8 @@ try{
   return transforms.map(t=>({...t,scale:Math.max(.9,Math.min(1.08,t.scale*size)),dy:clamp(goal-420-size*(sole-420-t.dy),30)+(t.dy-transforms[0].dy)*(size-1)}));
  }
  const within=m=>m.footResidual<=M.footMax&&m.leanReliable&&m.leanResidual<=M.leanMax&&m.torsoResidual<=M.torsoMax;
- const over=m=>[+(m.footResidual>M.footP95),+(m.leanResidual>M.leanP95),+(m.torsoResidual>M.torsoP95)];
+ // Count a little early: a value resting on the limit can round past it in the check.
+ const over=m=>[+(m.footResidual>M.footP95*SAFE),+(m.leanResidual>M.leanP95*SAFE),+(m.torsoResidual>M.torsoP95*SAFE)];
  const cost=m=>(m.footResidual/M.footP95)**2+(m.leanResidual/M.leanP95)**2+(m.torsoResidual/M.torsoP95)**2;
 
  /** Directions where some moment of the stride was photographed too rarely to stay
@@ -128,7 +129,7 @@ try{
   for(const j of [1,2]){
    const m=measureMotion(postures[j-1],postures[j],phases[j-1],phases[j],yaw),f=measureFace(faces[j-1],faces[j],phases[j-1],phases[j],yaw);
    if(!within(m)||!f.reliable||f.residual>U.withinMax)return;
-   score+=cost(m)+(f.residual/U.withinP95)**2;bad=bad.map((n,a)=>n+over(m)[a]);slowFace+=+(f.residual>U.withinP95);
+   score+=cost(m)+(f.residual/U.withinP95)**2;bad=bad.map((n,a)=>n+over(m)[a]);slowFace+=+(f.residual>U.withinP95*SAFE);
   }
   return {...cut,transforms,postures,faces,score,bad,slowFace};
  }
@@ -141,7 +142,7 @@ try{
   if(!f.reliable||f.residual>U.cutMax)return;
   const jump=a.lag&&b.lag?strideJump(a.lag[2],b.lag[0]):0;
   const leap=+(strict&&Math.abs(jump)>R.jumpMax);if(leap&&!sparse)return;
-  return {score:cost(m)+(f.residual/U.cutP95)**2+jump*jump*RHYTHM,jump:Math.abs(jump),leap,rewind:+(jump+1<-REWIND_TICKS),bad:over(m),slowFace:+(f.residual>U.cutP95)};
+  return {score:cost(m)+(f.residual/U.cutP95)**2+jump*jump*RHYTHM,jump:Math.abs(jump),leap,rewind:+(jump+1<-REWIND_TICKS),bad:over(m),slowFace:+(f.residual>U.cutP95*SAFE)};
  }
  const reused=(a,b,apart)=>a.indices.some((x,i)=>b.indices.some((y,j)=>x===y&&apart+j-i<MIN_REUSE_FRAMES));
 
@@ -381,7 +382,7 @@ try{
   /** An outfit cannot move far while its neighbours stay put. Move short runs together
    * and sometimes accept a step back, but never leave the limits; keep the best loop. */
   function settle(seed){
-   const random=dice(seed),pull=size=>(random()+random()-1)*size,sum=()=>cuts.reduce((x,cut,i)=>x+own(cut,i)+links[i].total,0);
+   const random=dice(seed),pull=size=>(random()+random()-1)*size,excess=counts=>counts.reduce((x,v,i)=>x+Math.max(0,v-limit[i]),0)*OVER,sum=()=>cuts.reduce((x,cut,i)=>x+own(cut,i)+links[i].total,0)+excess(used);
    press=30;links=cuts.map((cut,i)=>link(cut,cuts[(i+1)%steps]));
    let cost=sum(),best={cost,cuts:[...cuts],used:[...used]};
    for(let n=0;n<KICKS;n++){
@@ -397,7 +398,7 @@ try{
     if(fresh.length<=size)continue;
     const plain=list=>list.map(({bad,slowFace})=>({bad,slowFace})),removed=tally(...plain(ids.map(id=>cuts[id])),...seams.map(id=>links[id])),added=tally(...plain(made),...fresh);
     const total=used.map((v,x)=>v-removed[x]+added[x]);if(total.some((v,x)=>v>limit[x]&&v>used[x]))continue;
-    const change=made.reduce((x,m,j)=>x+own(m,ids[j])-own(cuts[ids[j]],ids[j]),0)+fresh.reduce((x,e,j)=>x+e.total-links[seams[j]].total,0),spent=total.reduce((x,v,j)=>x+v-used[j],0);
+    const change=made.reduce((x,m,j)=>x+own(m,ids[j])-own(cuts[ids[j]],ids[j]),0)+fresh.reduce((x,e,j)=>x+e.total-links[seams[j]].total,0)+excess(total)-excess(used),spent=total.reduce((x,v,j)=>x+v-used[j],0);
     const worse=change+PRICE*spent;if(worse>0&&random()>=Math.exp(-worse/heat))continue;
     made.forEach((m,j)=>cuts[ids[j]]=m);fresh.forEach((e,j)=>links[seams[j]]=e);total.forEach((v,x)=>used[x]=v);cost+=change;
     if(cost<best.cost-1e-6)best={cost,cuts:[...cuts],used:[...used]};
@@ -411,7 +412,7 @@ try{
  }
  const result=structuredClone(schedule);result.reviewPolicy=audits;let failed=false;
  result.groundReview={version:'photo-outline-ground-v1',yaws:[...new Set([...(schedule.groundReview?.yaws??[]),...yaws])].sort((a,b)=>a-b),exceptions:{...schedule.groundReview?.exceptions},averages:{...schedule.groundReview?.averages}};
- result.rhythmReview={version:'measured-stride-v2',exceptions:{...schedule.rhythmReview?.exceptions}};
+ result.rhythmReview={version:'measured-stride-v2',yaws:[...new Set([...(schedule.rhythmReview?.yaws??[]),...(alignOnly||repair?[]:yaws.filter(timed))])].sort((a,b)=>a-b),exceptions:{...schedule.rhythmReview?.exceptions}};
  for(const yaw of yaws){
   sparse=false;let found=choose(yaw);
   if(!found&&!repair&&!alignOnly&&timed(yaw)){console.log(yaw,'too few photographs to keep every cut on the beat; looking for the fewest exceptions');sparse=true;found=choose(yaw);}
@@ -423,7 +424,7 @@ try{
   if(ground.jumps||above.length)console.error(yaw,`${ground.jumps} outfit changes jump past GROUND_LIMITS${above.length?` and ${above.map(([key,v])=>`${key} is ${v}`).join(', ')}`:''}; recorded in groundReview, review them before install`);
   const mean=key=>+(found.ordered.reduce((s,n)=>s+n[key],0)/steps).toFixed(3);
   const counts={};for(const n of found.ordered)counts[n.look]=(counts[n.look]??0)+1;
-  if(timed(yaw)){const shown=found.ordered.flatMap(n=>n.indices),rhythm=summarizeRhythm(shown.map(i=>strides.photos[i]),shown.map(i=>frames[i].sourceFrame),sparse?Infinity:alignOnly||repair?schedule.rhythmReview?.exceptions[yaw]:0);console.log(yaw,'rhythm',JSON.stringify(rhythm));if(sparse)result.rhythmReview.exceptions[yaw]=rhythm.offBeat;else if(!alignOnly&&!repair)delete result.rhythmReview.exceptions[yaw];if(!rhythm.pass)console.error(yaw,'the walk still loses the beat: check-motion will reject this edit');}
+  if(result.rhythmReview.yaws.includes(yaw)){const shown=found.ordered.flatMap(n=>n.indices),rhythm=summarizeRhythm(shown.map(i=>strides.photos[i]),shown.map(i=>frames[i].sourceFrame),sparse?Infinity:alignOnly||repair?schedule.rhythmReview?.exceptions[yaw]:0);console.log(yaw,'rhythm',JSON.stringify(rhythm));if(sparse)result.rhythmReview.exceptions[yaw]=rhythm.offBeat;else if(!alignOnly&&!repair)delete result.rhythmReview.exceptions[yaw];if(!rhythm.pass)console.error(yaw,'the walk still loses the beat: check-motion will reject this edit');}
   console.log(yaw,JSON.stringify({direct:mean('direct'),phaseError:mean('phaseError'),backward:found.ordered.filter(n=>n.backward).length,replaced:found.ordered.filter(n=>n.fresh).length,looks:Object.keys(counts).length,photos:new Set(found.ordered.flatMap(n=>n.indices)).size,orders:new Set(found.ordered.map((n,i)=>`${n.look}>${found.ordered[(i+1)%steps].look}`)).size}),Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k}:${v}`).join(' '));
   result.directions[yaw]=found.ordered.map(({indices:[a,b,c]})=>b===a+1&&c===b+1?a:[a,b,c]);
   result.registration.photoTransforms[yaw]=found.ordered.flatMap(n=>n.transforms);
