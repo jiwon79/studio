@@ -14,16 +14,19 @@ export const strideLag=(stride:number,phase:number)=>signed(stride-phase)*CYCLE_
 /** Extra (+) or missing (−) movement between two consecutive photographs. */
 export const strideJump=(previousLag:number,lag:number)=>signed((lag-previousLag)/CYCLE_FRAMES)*CYCLE_FRAMES;
 
-export function summarizeRhythm(strides:readonly number[],sourceFrames:readonly number[],appearance=3){
+/** `exceptions` is the number of cuts recorded as unavoidable for a direction whose
+ * photographs leave a moment of the stride almost empty. Every average still applies. */
+export function summarizeRhythm(strides:readonly number[],sourceFrames:readonly number[],exceptions=0,appearance=3){
  const lags=strides.map((stride,tick)=>strideLag(stride,clockPhase(tick))),cuts=lags.length/appearance;
- const lag:number[]=[],jump:number[]=[];let unevenCuts=0;
+ const lag:number[]=[],jump:number[]=[];let unevenCuts=0,offBeat=0;
  for(let cut=0;cut<cuts;cut++){
   const start=cut*appearance;
   lag.push(Math.abs(lags[start+(appearance>>1)]));
   jump.push(strideJump(lags[(start+lags.length-1)%lags.length],lags[start]));
-  for(let i=1;i<appearance;i++)if(sourceFrames[start+i]-sourceFrames[start+i-1]!==1){unevenCuts++;break;}
+  let uneven=false;for(let i=1;i<appearance;i++)uneven||=sourceFrames[start+i]-sourceFrames[start+i-1]!==1;
+  unevenCuts+=+uneven;offBeat+=+(uneven||lag[cut]>RHYTHM_LIMITS.lagMax||Math.abs(jump[cut])>RHYTHM_LIMITS.jumpMax);
  }
  const mean=(values:number[])=>values.reduce((a,b)=>a+Math.abs(b),0)/values.length;
- const quality={lagMean:mean(lag),lagMax:Math.max(...lag),jumpMean:mean(jump),jumpMax:Math.max(...jump.map(Math.abs)),rewinds:jump.filter(v=>v+1<-REWIND_TICKS).length,unevenCuts};
- return {...quality,pass:(Object.keys(RHYTHM_LIMITS) as (keyof typeof RHYTHM_LIMITS)[]).every(key=>quality[key]<=RHYTHM_LIMITS[key])};
+ const quality={lagMean:mean(lag),lagMax:Math.max(...lag),jumpMean:mean(jump),jumpMax:Math.max(...jump.map(Math.abs)),rewinds:jump.filter(v=>v+1<-REWIND_TICKS).length,unevenCuts,offBeat};
+ return {...quality,pass:offBeat<=exceptions&&(['lagMean','jumpMean','rewinds'] as const).every(key=>quality[key]<=RHYTHM_LIMITS[key])};
 }

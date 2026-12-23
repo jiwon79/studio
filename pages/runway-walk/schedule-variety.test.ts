@@ -14,6 +14,13 @@ test('no scheduled cut shows a photograph held by the review list', () => {
   }
 });
 
+test('no view near the front swaps back and forth between two outfits', () => {
+  for (const yaw of Object.keys(directions).map(Number).filter(value => Math.abs(value) <= 30)) {
+    const looks = cuts(yaw).map(cut => look(cut[0]));
+    looks.forEach((name, i) => expect(looks[(i + 2) % looks.length], `${yaw}° cut ${i}`).not.toBe(name));
+  }
+});
+
 test('the opening front view keeps changing outfits instead of alternating between two', () => {
   const looks = cuts(0).map(cut => look(cut[0])), total = looks.length;
   const counts = new Map<string, number>();

@@ -18,8 +18,10 @@ export function referenceGround(phase:number,yaw:number){
  const joints=projectReference(referencePose(phase,yaw));
  return Math.max(...[29,30,31,32].map(j=>joints[j][1]*768));
 }
-/** Include the loop's last-to-first cut. Movement inside one outfit is real. */
-export function summarizeGround(extents:readonly Extent[],appearance=3){
+/** Include the loop's last-to-first cut. Movement inside one outfit is real.
+ * `exceptions` is the number of cuts recorded as jumping past a maximum in a direction
+ * where no closer pair was photographed; the averages still apply. */
+export function summarizeGround(extents:readonly Extent[],exceptions=0,appearance=3){
  const cuts=extents.flatMap((now,i)=>{
   if(i%appearance)return [];
   const last=extents[(i+extents.length-1)%extents.length];
@@ -27,5 +29,6 @@ export function summarizeGround(extents:readonly Extent[],appearance=3){
  });
  const mean=(key:keyof Extent)=>cuts.reduce((sum,cut)=>sum+cut[key],0)/cuts.length,max=(key:keyof Extent)=>Math.max(...cuts.map(cut=>cut[key]));
  const quality={soleMean:mean('sole'),soleMax:max('sole'),crownMean:mean('crown'),crownMax:max('crown'),headXMean:mean('headX'),headXMax:max('headX')};
- return {...quality,pass:(Object.keys(GROUND_LIMITS) as (keyof typeof GROUND_LIMITS)[]).every(key=>quality[key]<=GROUND_LIMITS[key])};
+ const jumps=cuts.filter(cut=>cut.sole>GROUND_LIMITS.soleMax||cut.crown>GROUND_LIMITS.crownMax||cut.headX>GROUND_LIMITS.headXMax).length;
+ return {...quality,jumps,pass:jumps<=exceptions&&(['soleMean','crownMean','headXMean'] as const).every(key=>quality[key]<=GROUND_LIMITS[key])};
 }

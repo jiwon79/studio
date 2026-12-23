@@ -9,7 +9,10 @@ test('a cold view includes its entire loop and no unrelated atlas pages', () => 
     const ids = directionPhotos(yaw), pages = directionPages(yaw);
     expect(pages.length).toBeLessThan(data.atlases.length / 10);
     expect(new Set(pages)).toEqual(new Set(ids.map(i => data.frames[i].atlas)));
-    expect(ids.length).toBeGreaterThanOrEqual(100);
+    const cuts = (schedule.directions as Record<string, (number | number[])[]>)[yaw];
+    expect(new Set(ids)).toEqual(new Set(cuts.flatMap(cut => typeof cut === 'number' ? [cut, cut + 1, cut + 2] : cut)));
+    // Keeping the feet on the beat leaves fewer usable photographs from some angles.
+    expect(ids.length).toBeGreaterThanOrEqual(80);
   }
 });
 test('rapid turns cancel obsolete queued downloads and share useful in-flight pages', async () => {
