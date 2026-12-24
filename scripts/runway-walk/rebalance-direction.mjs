@@ -50,7 +50,7 @@ try{
  const {strideLag,strideJump,summarizeRhythm,REWIND_TICKS,RHYTHM_LIMITS:R}=await load('stride-rhythm');
  const schedule=read('reference-schedule.json'),frames=read('angles.json').frames,poses=read('debug-poses.json').frames,fits=read('reference-matches.json').frames,outlines=read('photo-outlines.json'),strides=read('photo-strides.json');
  if([outlines,strides].some(m=>m.assetVersion!==schedule.assetVersion))throw Error('Run measure-outlines.py and measure-strides.py: the photographs changed');
- const library=new Map(read('assets/quality/manifest.json').frames.map(row=>[row.index,row.provider==='original']));
+ const library=new Map(read('assets/quality/manifest.json').frames.map(row=>[row.index,row.provider==='sharpened']));
  const planner=new ReferenceSequencer(frames),B=schedule.boundaryReview.limits;
  const period=schedule.periodFrames,steps=period/3,lookback=Math.ceil((MIN_REUSE_FRAMES+2)/3);
  const look=i=>frames[i].look??frames[i].clip;
@@ -101,7 +101,7 @@ try{
  let sparse=false;
  function node(indices,transforms,step,yaw,fresh,strict=fresh){
   const tick=step*3,rows=indices.map(i=>frames[i]);
-  // Enhanced and original photographs differ in face and outline, so one outfit never mixes them.
+  // Generated and sharpened photographs differ in face and outline, so one outfit never mixes them.
   if(new Set(indices.map(i=>library.get(i))).size>1)return;
   if(indices.some(i=>!library.has(i)||fits[i].uncertain||fits[i].error>.4||Math.abs(frames[i].yaw-yaw)>5||!frames[i].posture))return;
   if(!validSourceRun(rows,schedule.maxSourceStep,true)||blockHeld(rows[0].clip,rows[0].sourceFrame,rows[2].sourceFrame,yaw))return;

@@ -15330,7 +15330,7 @@
   },
   {
     "index": 1547,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 7149,
     "originRef": "c8d352ef",
@@ -15339,7 +15339,7 @@
   },
   {
     "index": 1548,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 7150,
     "originRef": "c8d352ef",
@@ -15348,7 +15348,7 @@
   },
   {
     "index": 1549,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 7151,
     "originRef": "c8d352ef",
@@ -17150,7 +17150,7 @@
   },
   {
     "index": 1828,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes25",
     "sourceFrame": 2320,
     "originRef": "c8d352ef",
@@ -17159,7 +17159,7 @@
   },
   {
     "index": 1829,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes25",
     "sourceFrame": 2321,
     "originRef": "c8d352ef",
@@ -17168,7 +17168,7 @@
   },
   {
     "index": 1830,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes25",
     "sourceFrame": 2322,
     "originRef": "c8d352ef",
@@ -18348,7 +18348,7 @@
   },
   {
     "index": 2012,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes25",
     "sourceFrame": 12133,
     "originRef": "c8d352ef",
@@ -18357,7 +18357,7 @@
   },
   {
     "index": 2013,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes25",
     "sourceFrame": 12134,
     "originRef": "c8d352ef",
@@ -18366,7 +18366,7 @@
   },
   {
     "index": 2014,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes25",
     "sourceFrame": 12135,
     "originRef": "c8d352ef",
@@ -19066,7 +19066,7 @@
   },
   {
     "index": 2202,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 15185,
     "originRef": "c8d352ef",
@@ -19075,7 +19075,7 @@
   },
   {
     "index": 2203,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 15186,
     "originRef": "c8d352ef",
@@ -19084,7 +19084,7 @@
   },
   {
     "index": 2204,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 15187,
     "originRef": "c8d352ef",
@@ -25668,7 +25668,7 @@
   },
   {
     "index": 3416,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes23",
     "sourceFrame": 9695,
     "originRef": "c8d352ef",
@@ -25677,7 +25677,7 @@
   },
   {
     "index": 3417,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes23",
     "sourceFrame": 9696,
     "originRef": "c8d352ef",
@@ -25686,7 +25686,7 @@
   },
   {
     "index": 3418,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes23",
     "sourceFrame": 9697,
     "originRef": "c8d352ef",
@@ -29008,7 +29008,7 @@
   },
   {
     "index": 4182,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "dries24",
     "sourceFrame": 13128,
     "originRef": "c8d352ef",
@@ -29017,7 +29017,7 @@
   },
   {
     "index": 4183,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "dries24",
     "sourceFrame": 13129,
     "originRef": "c8d352ef",
@@ -29026,7 +29026,7 @@
   },
   {
     "index": 4184,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "dries24",
     "sourceFrame": 13130,
     "originRef": "c8d352ef",
@@ -36511,7 +36511,7 @@
   },
   {
     "index": 5639,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 2781,
     "originRef": "c8d352ef",
@@ -36520,7 +36520,7 @@
   },
   {
     "index": 5640,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 2782,
     "originRef": "c8d352ef",
@@ -36529,7 +36529,7 @@
   },
   {
     "index": 5641,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "hermes24",
     "sourceFrame": 2783,
     "originRef": "c8d352ef",
@@ -37398,7 +37398,7 @@
   },
   {
     "index": 5796,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "pradass14",
     "sourceFrame": 354,
     "originRef": "c8d352ef",
@@ -37407,7 +37407,7 @@
   },
   {
     "index": 5797,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "pradass14",
     "sourceFrame": 355,
     "originRef": "c8d352ef",
@@ -37416,7 +37416,7 @@
   },
   {
     "index": 5798,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "pradass14",
     "sourceFrame": 356,
     "originRef": "c8d352ef",
@@ -37425,7 +37425,7 @@
   },
   {
     "index": 5799,
-    "provider": "original",
+    "provider": "sharpened",
     "source": "pradass14",
     "sourceFrame": 357,
     "originRef": "c8d352ef",

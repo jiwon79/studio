@@ -1,13 +1,15 @@
-"""Add unused cut-outs from Git to the photo library, without enhancing them.
+"""Add unused cut-outs from Git to the photo library, enhanced locally.
 
 add-originals.py <frame index> [<frame index>...]
 
 angles.json lists every cut-out taken from the source videos, but only the ones
 an edit needed became final photographs. The others remain in the atlases at
 REFERENCE. This copies the chosen tiles unchanged into quality-original/ and
-encodes the same pixels for delivery, so both photo versions show the original.
-Run measure-outlines.py and measure-strides.py afterwards. Requires Pillow + avifenc.
+encodes a moderately sharpened version (sharpen_cutout.py) for delivery. Frames
+added earlier are encoded again, so it also applies a changed enhancement.
+Run measure-outlines.py and measure-strides.py afterwards. Requires NumPy, Pillow + avifenc.
 """
+from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -16,11 +18,13 @@ import subprocess
 import sys
 import tempfile
 from PIL import Image, ImageChops
+from sharpen_cutout import sharpen
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / 'pages/runway-walk'
 ASSETS = PAGE / 'assets'
 REFERENCE, ATLASES = 'c8d352ef', 'pages/runway-walk/media/angles/'
+PROVIDER = 'sharpened'
 
 
 def read(path):
@@ -44,11 +48,11 @@ def tile(data, frame):
     return atlas.crop((left, top, left + width, top + height)), path
 
 
-def deliver(image, index, recipe):
-    """Encode one photograph with the library's recipe."""
+def deliver(image, index, show, recipe):
+    """Enhance one photograph and encode it with the library's recipe."""
     size, step = (recipe['width'], recipe['height']), recipe['alphaStep']
     webp, avif = ASSETS / f'quality/{index}.webp', ASSETS / f'quality-avif/{index}.avif'
-    shown = image.resize(size, Image.Resampling.LANCZOS)
+    shown = sharpen(image, size, show, index)
     alpha = shown.getchannel('A')
     shown.save(webp, 'WEBP', quality=recipe['fallbackQuality'], method=recipe['fallbackMethod'], exact=True)
     shown.putalpha(alpha.point([min(255, round(a / step) * step) for a in range(256)]))
@@ -72,28 +76,32 @@ def main():
     final, small, before = (read(path) for path in paths.values())
     provenance = read(ASSETS / 'quality/provenance.json')
     refused = set(read(PAGE / 'quality-originals.json')['frames'])
-    known = {row['index'] for row in final['frames']}
-    if not wanted or refused & set(wanted) or known & set(wanted) or wanted[-1] >= len(data['frames']):
-        raise SystemExit('Give frame indices that are neither in the library nor listed in quality-originals.json')
+    generated = {row['index'] for row in final['frames'] if row['provider'] != PROVIDER}
+    if not wanted or (refused | generated) & set(wanted) or wanted[-1] >= len(data['frames']):
+        raise SystemExit('Give frame indices without a generated photograph that are not listed in quality-originals.json')
     recipe = small['recipe']
-    for index in wanted:
+    for rows in (final['frames'], small['frames'], before['frames'], provenance):
+        rows[:] = [row for row in rows if row['index'] not in wanted]
+    tiles = [tile(data, data['frames'][index]) for index in wanted]
+    with ProcessPoolExecutor(4) as pool:
+        delivered = list(pool.map(deliver, [image for image, _ in tiles], wanted,
+                                  [data['frames'][index]['source'] for index in wanted], [recipe] * len(wanted)))
+    for index, (image, path), (webp, avif, error) in zip(wanted, tiles, delivered):
         frame = data['frames'][index]
-        image, path = tile(data, frame)
         source = ASSETS / f'quality-original/{index}.webp'
         image.save(source, 'WEBP', lossless=True, exact=True)
         with Image.open(source) as saved:
             if saved.convert('RGBA').tobytes() != image.tobytes():
                 raise ValueError(f'Original {index} changed while saving')
-        webp, avif, error = deliver(image, index, recipe)
         before['frames'].append(dict(index=index, file=source.name, sha256=digest(source), originRef=REFERENCE,
                                      originPath=path, originTile=frame['tile'], bytes=source.stat().st_size))
-        final['frames'].append(dict(index=index, file=webp.name, provider='original',
+        final['frames'].append(dict(index=index, file=webp.name, provider=PROVIDER,
                                     registration=dict(scale=1, dx=0, dy=0), sha256=digest(webp)))
         small['frames'].append(dict(index=index, file=avif.name, sha256=digest(avif), fallbackSha256=digest(webp),
                                     inputSha256=digest(source), inputReference=None, sourceWidth=image.width,
                                     sourceHeight=image.height, width=recipe['width'], height=recipe['height'],
                                     alphaMaxError=error, bytes=avif.stat().st_size, recipe=recipe))
-        provenance.append(dict(index=index, provider='original', source=frame['source'], sourceFrame=frame['sourceFrame'],
+        provenance.append(dict(index=index, provider=PROVIDER, source=frame['source'], sourceFrame=frame['sourceFrame'],
                                originRef=REFERENCE, originPath=path, originTile=frame['tile']))
     for rows in (final['frames'], small['frames'], before['frames'], provenance):
         rows.sort(key=lambda row: row['index'])
@@ -104,7 +112,7 @@ def main():
     for path, value in zip(paths.values(), (final, small, before)):
         write(path, value)
     write(ASSETS / 'quality/provenance.json', provenance)
-    print(f'Added {len(wanted)} original photographs; {len(final["frames"])} in the library')
+    print(f'Added {len(wanted)} sharpened photographs; {len(final["frames"])} in the library')
 
 
 if __name__ == '__main__':
