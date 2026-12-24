@@ -1,9 +1,9 @@
-# Pixar Brand Artwork — Rapunzel Rope Grid 스펙
+# Disney Brand Artwork — Rapunzel Rope Grid 스펙
 
 ## 1. 파일 구성
 
 ```
-pixar-rapunzel/
+rapunzel/
   index.html   — 9:16 캔버스
   style.css    — 전역 스타일
   script.ts    — 입력, 루프, GUI
@@ -14,7 +14,7 @@ pixar-rapunzel/
 
 ## 2. 컨셉
 
-Pixar 《Tangled》 의 **라푼젤 머리카락**을 Verlet 시뮬레이션으로 재현. 9:16 캔버스에 여러 줄의 긴 금발 끈(Rope)을 격자 형태로 늘어뜨려 pin으로 고정하고, 마우스/터치 드래그로 "sweep"하여 머리카락을 쓸어내듯 움직인다. 각 Rope는 위→아래로 다크 브라운에서 밝은 금발로 이어지는 라디얼 그라데이션으로 그려진다.
+Disney 《Tangled》 의 **라푼젤 머리카락**을 Verlet 시뮬레이션으로 재현. 9:16 캔버스에 여러 줄의 긴 금발 끈(Rope)을 격자 형태로 늘어뜨려 pin으로 고정하고, 마우스/터치 드래그로 "sweep"하여 머리카락을 쓸어내듯 움직인다. 각 Rope는 위→아래로 다크 브라운에서 밝은 금발로 이어지는 라디얼 그라데이션으로 그려진다.
 
 ---
 
