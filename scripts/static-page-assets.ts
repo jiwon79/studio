@@ -27,6 +27,9 @@ export function staticPageAssets(assetDirectories: string[], externalizedSources
         }
       },
     },
+    // Vite already serves these files from the project root in development. The
+    // plugin's dev middleware runs before Vite's transforms, so it would answer
+    // `import data from './assets/x.json'` with raw JSON and break the module.
     viteStaticCopy({
       targets: assetDirectories.map(directory => ({
         src: `${normalizePath(directory)}/**/*`,
@@ -38,6 +41,6 @@ export function staticPageAssets(assetDirectories: string[], externalizedSources
           },
         },
       })),
-    }),
+    }).filter(plugin => plugin.apply === 'build'),
   ];
 }

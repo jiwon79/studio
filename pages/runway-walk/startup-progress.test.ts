@@ -1,14 +1,14 @@
 import { test, expect, vi } from 'vitest';
 import { photoLoadingProgress, startupProgress } from './startup-progress';
 
-test('download completion includes every final photograph', () => {
+test('download completion includes every requested photograph', () => {
   const state = { loaded: 2971, total: 2972, bytes: 0 };
   expect(photoLoadingProgress(state)).toEqual({ loaded: 2971, total: 2972, percent: 99, downloaded: false });
   expect(photoLoadingProgress({ ...state, loaded: 2972 }).downloaded).toBe(true);
   expect(photoLoadingProgress({ ...state, loaded: 114 }).downloaded).toBe(false);
 });
 
-test('the artwork stays hidden until the last photo and initial playback window both finish', () => {
+test('the artwork stays hidden until the opening direction and initial playback window both finish', () => {
   const body = { dataset: { booting: 'true' } };
   vi.stubGlobal('document', { body, getElementById: () => ({ setAttribute() {}, textContent: '', value: 0 }) });
   try {

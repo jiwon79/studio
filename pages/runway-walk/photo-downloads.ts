@@ -15,7 +15,12 @@ export class PhotoDownloads<T> {
     const cached = this.values.get(index);
     if (cached !== undefined) return Promise.resolve(cached);
     const existing = this.pending.get(index);
-    if (existing) { existing.needed.push(needed); return existing.promise; }
+    if (existing) {
+      existing.needed.push(needed);
+      const waiting = priority ? this.queue.indexOf(existing) : -1;
+      if (waiting > 0) this.queue.unshift(...this.queue.splice(waiting, 1));
+      return existing.promise;
+    }
     let resolve!: Job<T>['resolve'], reject!: Job<T>['reject'];
     const promise = new Promise<T | undefined>((accept, fail) => { resolve = accept; reject = fail; });
     const job = { index, needed: [needed], resolve, reject, promise };

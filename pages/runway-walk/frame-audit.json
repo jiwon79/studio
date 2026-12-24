@@ -488,5 +488,110 @@
     "action": "hold",
     "reviewedAt": "2026-10-29",
     "note": "모바일 드래그와 HD 사진에서 머리 왼쪽의 벽 그림자가 누끼에 남아 두 겹처럼 보입니다. 해당 −15도 구간을 재생과 미리보기에서 제외합니다."
+  },
+  {
+    "id": "review-prada25-50-follower-1230",
+    "clip": "prada25-look-50",
+    "fromFrame": 1230,
+    "toFrame": 1230,
+    "targets": [
+      -5,
+      0,
+      5
+    ],
+    "category": "mask",
+    "action": "hold",
+    "reviewedAt": "2026-12-22",
+    "note": "뒤따라 걷는 사람의 손과 가방이 누끼에 섞여 검은 카디건 착장의 오른쪽 다리 옆에 나타났다 사라집니다. 해당 사진만 정면과 ±5°에서 제외하고 깨끗한 앞뒤 사진은 유지합니다."
+  },
+  {
+    "id": "review-prada25-50-follower-1232",
+    "clip": "prada25-look-50",
+    "fromFrame": 1232,
+    "toFrame": 1236,
+    "targets": [
+      -5,
+      0,
+      5
+    ],
+    "category": "mask",
+    "action": "hold",
+    "reviewedAt": "2026-12-22",
+    "note": "뒤따라 걷는 사람의 손과 가방이 누끼에 섞여 검은 카디건 착장의 오른쪽 다리 옆에 나타났다 사라집니다. 해당 사진만 정면과 ±5°에서 제외하고 깨끗한 앞뒤 사진은 유지합니다."
+  },
+  {
+    "id": "review-prada25-50-follower-1239",
+    "clip": "prada25-look-50",
+    "fromFrame": 1239,
+    "toFrame": 1240,
+    "targets": [
+      -5,
+      0,
+      5
+    ],
+    "category": "mask",
+    "action": "hold",
+    "reviewedAt": "2026-12-22",
+    "note": "뒤따라 걷는 사람의 손과 가방이 누끼에 섞여 검은 카디건 착장의 오른쪽 다리 옆에 나타났다 사라집니다. 해당 사진만 정면과 ±5°에서 제외하고 깨끗한 앞뒤 사진은 유지합니다."
+  },
+  {
+    "id": "review-prada25-50-follower-1247",
+    "clip": "prada25-look-50",
+    "fromFrame": 1247,
+    "toFrame": 1247,
+    "targets": [
+      -5,
+      0,
+      5
+    ],
+    "category": "mask",
+    "action": "hold",
+    "reviewedAt": "2026-12-22",
+    "note": "뒤따라 걷는 사람의 손과 가방이 누끼에 섞여 검은 카디건 착장의 오른쪽 다리 옆에 나타났다 사라집니다. 해당 사진만 정면과 ±5°에서 제외하고 깨끗한 앞뒤 사진은 유지합니다."
+  },
+  {
+    "id": "review-prada25-50-follower-1249",
+    "clip": "prada25-look-50",
+    "fromFrame": 1249,
+    "toFrame": 1249,
+    "targets": [
+      -5,
+      0,
+      5
+    ],
+    "category": "mask",
+    "action": "hold",
+    "reviewedAt": "2026-12-22",
+    "note": "뒤따라 걷는 사람의 손과 가방이 누끼에 섞여 검은 카디건 착장의 오른쪽 다리 옆에 나타났다 사라집니다. 해당 사진만 정면과 ±5°에서 제외하고 깨끗한 앞뒤 사진은 유지합니다."
+  },
+  {
+    "id": "review-prada25-50-follower-1251",
+    "clip": "prada25-look-50",
+    "fromFrame": 1251,
+    "toFrame": 1251,
+    "targets": [
+      -5,
+      0,
+      5
+    ],
+    "category": "mask",
+    "action": "hold",
+    "reviewedAt": "2026-12-22",
+    "note": "뒤따라 걷는 사람의 손과 가방이 누끼에 섞여 검은 카디건 착장의 오른쪽 다리 옆에 나타났다 사라집니다. 해당 사진만 정면과 ±5°에서 제외하고 깨끗한 앞뒤 사진은 유지합니다."
+  },
+  {
+    "id": "review-prada25-50-follower-1253",
+    "clip": "prada25-look-50",
+    "fromFrame": 1253,
+    "toFrame": 1254,
+    "targets": [
+      -5,
+      0,
+      5
+    ],
+    "category": "mask",
+    "action": "hold",
+    "reviewedAt": "2026-12-22",
+    "note": "뒤따라 걷는 사람의 손과 가방이 누끼에 섞여 검은 카디건 착장의 오른쪽 다리 옆에 나타났다 사라집니다. 해당 사진만 정면과 ±5°에서 제외하고 깨끗한 앞뒤 사진은 유지합니다."
   }
 ]

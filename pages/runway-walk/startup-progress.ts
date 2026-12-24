@@ -25,7 +25,7 @@ export function startupProgress(element: HTMLElement) {
       prepared = total > 0 && done === total;
     },
     finish() {
-      if (failed || !downloaded || !prepared) throw new Error('Cannot reveal artwork before all photographs and playback are ready');
+      if (failed || !downloaded || !prepared) throw new Error('Cannot reveal artwork before the opening direction and playback are ready');
       document.body.dataset.booting = 'false';
       element.hidden = true;
     },

@@ -78,7 +78,8 @@ mkdir -p .cache/runway-walk/rebuild
 - `restore-originals.py`는 Git의 `c8d352ef`에서 보정 전 사진을 `assets/quality-original/`로 복원하는 보조 도구다. 해당 Git 객체와 같은 `assetVersion`의 manifest가 필요하다.
 - `compress-quality.py`는 `assets/quality/` 사진과 manifest를 직접 갱신하는 일회성 WebP 최적화다. 이미지 크기와 alpha가 유지되는지 검사한다.
 - `encode-avif.py`는 `assets/quality/`에서 `assets/quality-avif/` 배포본을 만든다. 기본 크기는 640×960이며 AVIF와 WebP fallback을 함께 만든다. `--source-ref`와 `--cleanup-ref`로 원본 Git 버전을 지정할 수 있다. 이미 손실 압축한 사진을 새 원본으로 반복 압축하지 않는다.
-- 이 세 스크립트는 출력 경로가 `pages/runway-walk/`로 고정되어 있으므로 별도 checkout에서 실행하고 diff를 확인한다. 추출 결과와 배포용 개별 사진 선택 사이에는 수동 편집이 있으며, 현재 선택은 `assets/quality/manifest.json`과 관련 provenance를 기준으로 비교한다.
+- `add-originals.py`는 `angles.json`에 있지만 배포하지 않은 누끼를 Git `c8d352ef`의 아틀라스에서 꺼내 추가한다. 원본은 `quality-original/`에 픽셀 변경 없이 저장하고, `sharpen_cutout.py`로 적당히 보정한 640×960 사진을 `quality/`와 `quality-avif/`에 넣는다. 이렇게 넣은 사진(`provider: sharpened`)은 512×768이 원본이라 `encode-avif.py --source-ref 52d5fa73`의 입력에는 없다. 해상도를 바꿔 다시 인코딩할 때는 `add-originals.py`를 같은 번호로 다시 실행한다.
+- 위 스크립트들은 출력 경로가 `pages/runway-walk/`로 고정되어 있으므로 별도 checkout에서 실행하고 diff를 확인한다. 추출 결과와 배포용 개별 사진 선택 사이에는 수동 편집이 있으며, 현재 선택은 `assets/quality/manifest.json`과 관련 provenance를 기준으로 비교한다.
 - 검토한 추출 결과를 실제 페이지에 반영한 뒤 `node scripts/runway-walk/build-schedule.mjs pages/runway-walk .cache/runway-walk/candidate-schedule.json`으로 재생 일정 후보를 별도 출력한다. 현재 live 일정에는 더 강한 수동 검토 표시인 `boundaryReview`가 있어 직접 덮어쓰기가 차단된다. 후보를 생성하는 것만으로 현재 편집과 동등한 검증이 끝나는 것은 아니며, 전체 사진·동작·실제 재생 검토 후 교체한다.
 
 ## 6. 검증과 종료

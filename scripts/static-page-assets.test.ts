@@ -1,7 +1,7 @@
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { build } from 'vite';
+import { build, createServer } from 'vite';
 import { expect, test } from 'vitest';
 import { staticPageAssets } from './static-page-assets';
 
@@ -58,6 +58,34 @@ test('a production build emits bundled assets once and preserves runtime and soc
     const texture = bundled.find(name => name.endsWith('.png'))!;
     expect(readFileSync(resolve(dist, 'assets', css), 'utf8')).toContain(`/assets/${texture}`);
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the dev server still transforms JSON modules that live in a page asset folder', async () => {
+  const root = realpathSync(mkdtempSync(resolve(tmpdir(), 'brand-assets-dev-')));
+  const assets = resolve(root, 'pages/demo/assets');
+  mkdirSync(assets, { recursive: true });
+  writeFileSync(resolve(assets, 'manifest.json'), '{"frames":[1]}');
+  const server = await createServer({
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    optimizeDeps: { noDiscovery: true },
+    server: { host: '127.0.0.1', port: 0, hmr: false },
+    plugins: staticPageAssets([assets]),
+  });
+  try {
+    await server.listen();
+    const base = server.resolvedUrls!.local[0];
+    const module = await fetch(new URL('/pages/demo/assets/manifest.json?import', base));
+    expect(module.headers.get('content-type')).toContain('javascript');
+    expect(await module.text()).toContain('export');
+    // Runtime fetches keep receiving the untouched file.
+    const runtime = await fetch(new URL('/pages/demo/assets/manifest.json', base));
+    expect(await runtime.json()).toEqual({ frames: [1] });
+  } finally {
+    await server.close();
     rmSync(root, { recursive: true, force: true });
   }
 });

@@ -9,16 +9,17 @@
   <link rel="stylesheet" href="./angle.css" />
 </head>
 <body data-booting="true">
-  <main id="surface" role="slider" tabindex="0" aria-label="몸의 방향" aria-orientation="horizontal" aria-valuemin="-90" aria-valuemax="90" aria-valuenow="0" aria-keyshortcuts="ArrowLeft ArrowRight Home Space" aria-busy="true">
+  <main id="surface" role="slider" tabindex="0" aria-label="몸의 방향" aria-describedby="hint" aria-orientation="horizontal" aria-valuemin="-90" aria-valuemax="90" aria-valuenow="0" aria-keyshortcuts="ArrowLeft ArrowRight Home Space" aria-busy="true">
     <div class="halo" aria-hidden="true"></div>
     <canvas id="person" width="512" height="768" aria-hidden="true"></canvas>
+    <p id="hint"><span class="mouse">드래그하거나 스크롤해서 돌려 보세요</span><span class="touch">화면을 밀어서 돌려 보세요</span></p>
     <output id="direction" aria-hidden="true">0°</output>
   </main>
   <section id="loading" aria-label="사진 준비">
     <div class="loading-panel">
       <output id="loading-percent">0%</output>
-      <progress id="photo-progress" max="100" value="0" aria-label="전체 사진 다운로드"></progress>
-      <div class="loading-details"><output id="loading-enhanced">0 / 2,972</output><output id="loading-bytes">0 MB</output></div>
+      <progress id="photo-progress" max="100" value="0" aria-label="첫 화면 사진 다운로드"></progress>
+      <div class="loading-details"><output id="loading-enhanced"></output><output id="loading-bytes">0 MB</output></div>
       <p id="loading-error" role="alert" hidden>불러오지 못했어요.</p>
       <button id="loading-retry" type="button" hidden>다시 시도</button>
     </div>

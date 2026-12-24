@@ -10155,6 +10155,39 @@
       "sha256": "d5ebee34f75375d5c1d61fcb2d1162e38139beceedfdebdd7d8d55f0d1aeed07"
     },
     {
+      "index": 1547,
+      "file": "1547.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "ec384da5c8a3499611ac2292ed9194939c166bc81975e0689491c0690d30e3a0"
+    },
+    {
+      "index": 1548,
+      "file": "1548.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "c100fff1d7d49ad83a7496b57a2564614a6af7443fc27d1ea9d32f2c75d4b203"
+    },
+    {
+      "index": 1549,
+      "file": "1549.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "5e1d03c6728e3d65c47d24501ed9654814f05f7ff2892674da30a04cb1fbde50"
+    },
+    {
       "index": 1553,
       "file": "1553.webp",
       "provider": "built-in-gpt",
@@ -11156,6 +11189,39 @@
       "sha256": "723860804815689974a7d813eacb5a233ac7c0d2c6f1ab286ece8c41e3dbcf59"
     },
     {
+      "index": 1828,
+      "file": "1828.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "8ec6854b59def024142e5fe9d5e127534bac8a1259f79d634bf51bff1b628319"
+    },
+    {
+      "index": 1829,
+      "file": "1829.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "c54a171b49a78c4618a265adf023f26c85b871cf5c4b689c9f89452e7743c10e"
+    },
+    {
+      "index": 1830,
+      "file": "1830.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "e116d2df18f7c033076afbe12e9ce70e2fd6e2f1e5f7f459da155e926c806ab8"
+    },
+    {
       "index": 1833,
       "file": "1833.webp",
       "provider": "built-in-gpt",
@@ -12003,6 +12069,39 @@
       "sha256": "647b59636f259695f95e426386d3e9880c7ca789851427220f714d25a5284823"
     },
     {
+      "index": 2012,
+      "file": "2012.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "2a4f7edc5c9d3450f48a837747fb520ad8cd621cfe9bb4a8a43cfcbac2e41178"
+    },
+    {
+      "index": 2013,
+      "file": "2013.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "3520cea5fea6a4a94ea2abbbdaff31c90f19046123bc17ba2d3cec70c28defc1"
+    },
+    {
+      "index": 2014,
+      "file": "2014.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "fc0fb59bfabd147928ce170919a3408d43095d479f25ea4597a6f8442574f75e"
+    },
+    {
       "index": 2054,
       "file": "2054.webp",
       "provider": "built-in-gpt",
@@ -12584,6 +12683,39 @@
         "dy": 2.5647940074906046
       },
       "sha256": "edb70ef656c7e2eca408d6ee87c84cdbf4bd6ba325e20ac1856962c4153581d4"
+    },
+    {
+      "index": 2202,
+      "file": "2202.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "b15a853f60c1d6b152f82d7013e1258cbba6847e178f6626be107529a5d411d2"
+    },
+    {
+      "index": 2203,
+      "file": "2203.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "72b5e678db7faf7dbaedbf786a7c66e92598f74345e429ae54fefd582d1924ac"
+    },
+    {
+      "index": 2204,
+      "file": "2204.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "34a43cb51a984496f0fcf35cb74175b2d8d2e95269590385087d7793b99831ac"
     },
     {
       "index": 2218,
@@ -18229,6 +18361,39 @@
       "sha256": "2977d5c883921ff88701f96272add3f2daeedd7065f0629de5b37f6e327f778a"
     },
     {
+      "index": 3416,
+      "file": "3416.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "9410e66438015e508c07f803cb9540bef6202125ee9c7eb7e347f53c21523e7f"
+    },
+    {
+      "index": 3417,
+      "file": "3417.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "63d3bebfaeafbbcdd24613700731500267cba128728447cce65a5e7e355a7ec9"
+    },
+    {
+      "index": 3418,
+      "file": "3418.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "2aec9ac04a3a18042b758b6ca3a19ae9dba74d2468b6c8ef5aa27170c007d1e3"
+    },
+    {
       "index": 3419,
       "file": "3419.webp",
       "provider": "built-in-gpt",
@@ -21252,6 +21417,39 @@
         "dy": 1.8513513513513544
       },
       "sha256": "e1d098f3d7310d07bded038479ac2308fb2aaeff90502b52456c9a1071b3c3f6"
+    },
+    {
+      "index": 4182,
+      "file": "4182.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "cb5d8f0c08d7df7ded86f0442b7ff59b196a04ea0e9f1c8afbce408a0189ded1"
+    },
+    {
+      "index": 4183,
+      "file": "4183.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "f1ff5343b59c02779bd6aaa4c9f2b643d13f98a0da3827ecda4c312153408751"
+    },
+    {
+      "index": 4184,
+      "file": "4184.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "e1e19fdae6d99fef5c69db1353a4d7daded85e940e794527b06bbf9e17616d31"
     },
     {
       "index": 4188,
@@ -28316,6 +28514,39 @@
       "sha256": "cc34b9a123f6f3a099eaf05176735d0d073f8745f4f3baab1213e1eefb359c50"
     },
     {
+      "index": 5639,
+      "file": "5639.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "f167acf42e3b5ccdb7ddbb025508d4186cafa36029af4524dce2a6f462af17bf"
+    },
+    {
+      "index": 5640,
+      "file": "5640.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "adcac1fb681972cd37ff217a88cbab83a81b0fe45903d6fcb95a170fcee183c5"
+    },
+    {
+      "index": 5641,
+      "file": "5641.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "860bf5d22dead8cb87f758c8f340c72195ae05db3850ada0539089f8348f23aa"
+    },
+    {
       "index": 5646,
       "file": "5646.webp",
       "provider": "built-in-gpt",
@@ -28886,6 +29117,50 @@
         "dy": 25.66181818181815
       },
       "sha256": "319c5de755c1752893051f0f14e8845b1bea5d204f98b1f11f15a4491f52da8f"
+    },
+    {
+      "index": 5796,
+      "file": "5796.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "54de3f8d24a85dcf277a357f75d40fca121b6e998d91219de6dff52994e8ad85"
+    },
+    {
+      "index": 5797,
+      "file": "5797.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "c368e31e5c6b996dfcd9e1f6edffa4d351e9199be6c57448bdd20b24247f6a22"
+    },
+    {
+      "index": 5798,
+      "file": "5798.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "5418aa13ffc5f7a7593c6237f521e63bfdd2c2d135b14afe647fee6810143d94"
+    },
+    {
+      "index": 5799,
+      "file": "5799.webp",
+      "provider": "sharpened",
+      "registration": {
+        "scale": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "sha256": "4b0c197322b5fd1f5dedb02c82b10ba1e37323b4a64942df0ca03403002ea924"
     },
     {
       "index": 5805,
@@ -32724,7 +32999,7 @@
       "webpBytes": 144582360,
       "avifBytes": 101522088
     },
-    "webpBytes": 116221824,
-    "avifBytes": 82802436
+    "webpBytes": 116908948,
+    "avifBytes": 83421829
   }
 }

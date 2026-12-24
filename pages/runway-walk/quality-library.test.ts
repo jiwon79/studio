@@ -8,11 +8,14 @@ import excluded from './quality-originals.json';
 import { directionPhotos } from './direction-photos';
 import { ReferenceSequencer } from './reference-sequencer';
 
-test('the final library contains exactly the scheduled enhanced photographs and intact files', () => {
+test('the final library covers every scheduled photograph with intact files', () => {
   const active = [...new Set(Array.from({ length: 37 }, (_, i) => i * 5 - 90).flatMap(directionPhotos))].sort((a, b) => a - b);
   expect(manifest.assetVersion).toBe(data.assetVersion);
-  expect(manifest.frames.map(row => row.index)).toEqual(active);
-  expect(provenance.map(row => row.index)).toEqual(active);
+  // A re-edit may stop scheduling a photograph; it stays available to live turns.
+  const library = manifest.frames.map(row => row.index);
+  expect(library).toEqual([...new Set(library)].sort((a, b) => a - b));
+  expect(active.filter(index => !library.includes(index))).toEqual([]);
+  expect(provenance.map(row => row.index)).toEqual(library);
   const root = new URL('./assets/quality/', import.meta.url);
   expect(readdirSync(root).filter(file => file.endsWith('.webp')).sort()).toEqual(manifest.frames.map(row => row.file).sort());
   for (const row of manifest.frames) {

@@ -26,9 +26,10 @@ test('an unsupported AVIF browser downloads only the complete WebP fallback', as
   try {
     const { qualityLibrary } = await import('./quality-library');
     const library = qualityLibrary(() => {});
-    await library.preloadAll();
+    await library.open();
+    await library.preloadRest(() => 0);
     expect(library.format).toBe('webp');
-    expect(library.stats.loaded).toBe(manifest.frames.length);
+    expect(library.statsFor(manifest.frames.map(row => row.index)).loaded).toBe(manifest.frames.length);
     expect(fetchPhoto).toHaveBeenCalledTimes(packs.length);
     expect(fetchPhoto.mock.calls.every(([url]) => url.startsWith('/webp-'))).toBe(true);
   } finally { vi.unstubAllGlobals(); vi.resetModules(); }
