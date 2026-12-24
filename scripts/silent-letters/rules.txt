@@ -1,0 +1,82 @@
+# Silent-letter rules. For each letter, the first matching pattern wins.
+#   (x)  x is silent        {x}  x is sounded (stops later rules)
+#   ^ $  word start / end   V C  any vowel aeiouy / any consonant (incl. y)
+#   [ab] one of a, b        ?    previous item is optional       '  apostrophe
+
+# ---------- 1. Exception words ----------
+# final e that is sounded
+^recip{e}$ ^recip{e}s$ ^karat{e}$ ^apostroph{e}$ ^apostroph{e}s$ ^catastroph{e}$ ^catastroph{e}s$ ^simil{e}$ ^simil{e}s$
+^epitom{e}$ ^hyperbol{e}$ ^adob{e}$ ^acn{e}$ ^anim{e}$ ^sesam{e}$ ^mayb{e}$ ^final{e}$ ^coyot{e}$ ^coyot{e}s$ ^vigilant{e}$ ^vigilant{e}s$
+^poss{e}$ ^psych{e}$ ^facsimil{e}$ ^guacamol{e}$ ^minestron{e}$ ^tamal{e}$ ^tamal{e}s$ ^ukulel{e}$ ^machet{e}$ ^machet{e}s$ ^latt{e}$ ^latt{e}s$ ^andant{e}$
+^karaok{e}$ ^kamikaz{e}$ ^wannab{e}$ ^caf{e}$ ^caf{e}s$ ^clich{e}$ ^fianc{e}$ ^touch{e}$ ^protég{e}$ ^ment{e}$ ^abalon{e}$ ^syncop{e}$ ^stel{e}$
+^nik{e}$ ^chil{e}$ ^porsch{e}$ ^yosemit{e}$ ^apach{e}$ ^dant{e}$ ^penelop{e}$ ^persephon{e}$ ^aphrodit{e}$ ^hermion{e}$ ^jos{e}$ ^giusepp{e}$ ^beyonc{e}$ ^goeth{e}$ ^nietzsch{e}$ ^euryd{i}c{e}$ ^calliop{e}$
+^arg{ue}$ ^arg{ue}s$ ^arg{ue}d$ ^seg{ue}$ ^seg{ue}s$ ^ag{ue}$ ^mereng{ue}$ ^deng{ue}$ ^barbeq{ue}$
+^id{e}$ ^id{e}s$ ^acm{e}$ ^tild{e}$ ^tild{e}s$ ^gimm{e}$ ^genr{e}$ ^genr{e}s$ ^jess{e}$ ^mojav{e}$ ^johann{e}s$ ^moham{e}d$ ^biom{e}d$ ^fernand{e}s$ ^readm{e}$ ^kob{e}$ ^phoeb{e}$ ^daphn{e}$ ^ariadn{e}$
+# -es / -ed that is sounded
+^diabet{e}s$ ^hercul{e}s$ ^socrat{e}s$ ^achill{e}s$ ^angel{e}s$ ^and{e}s$ ^herp{e}s$ ^aborigin{e}s$ ^sophocl{e}s$ ^aristophan{e}s$ ^archimed{e}s$ ^merced{e}s$ ^herm{e}s$ ^kubernet{e}s$ ^postgr{e}s$ ^ach(e)s$ ^headach(e)s$
+^nak{e}d$ ^wick{e}d$ ^sacr{e}d$ ^hundr{e}d$ ^kindr{e}d$ ^hatr{e}d$ ^rugg{e}d$ ^ragg{e}d$ ^jagg{e}d$ ^crook{e}d$ ^wretch{e}d$ ^belov{e}d$ ^infrar{e}d$
+^em{be}d ^im{be}d ^bip{e}d$ ^mop{e}d$ ^seab{e}d$ ^sunb{e}d$ ^flatb{e}d$ ^testb{e}d$ ^riverb{e}d$ ^unw{e}d$ ^newlyw{e}d$ ^watersh{e}d$ ^bloodsh{e}d$ ^bobsl{e}d$ ^crossbr{e}d$ ^purebr{e}d$ ^inbr{e}d$ ^misl{e}d$ ^overf{e}d$ ^underf{e}d$
+^alfr{e}d$ ^wilfr{e}d$ ^mildr{e}d$ ^jar{e}d$ ^ahm{e}d$ ^mohamm{e}d$ ^hamm{e}d$ ^el{e}ven ^ol{e}d$
+# -ement / -eless that is sounded
+^el{e}ment ^impl{e}ment ^suppl{e}ment ^compl{e}ment ^inc{e}ment ^ten{e}ment ^incr{e}ment ^decr{e}ment ^excr{e}ment ^ve(h){e}ment ^incl{e}ment ^reimpl{e}ment ^unimpl{e}ment
+^neverth{e}less ^non(e)th{e}less
+# vowels that drop out
+^ev(e)ry ^ev(e)ning ^bus(i)ness ^marr(i)age ^intermarr(i)age ^carr(i)age ^miscarr(i)age ^parl(i)ament ^veg(e)table ^choc(o)late ^diff{e}renti ^diff(e)ren ^indiff(e)ren ^int(e)rest ^unint(e)rest ^disint(e)rest
+^cam(e)ra ^sev(e)ral ^av(e)rag ^bev(e)rag ^lab(o)rator ^op(e)ra$ ^op(e)ras$ ^montgom(e)ry ^fav(o)rite ^fav(ou)rite ^temp(e)rature ^asp(i)rin ^fr(i)end ^befr(i)end ^pe(o)ple ^townspe(o)ple ^salespe(o)ple ^le(o)pard ^je(o)pard ^le(o)nard$
+^som(e)[tbowhd] ^hom(e)[wmltsbp] ^bas(e)b ^bas(e)l[ie] ^lif(e)[tsgblwc] ^com(e)b ^bar(e)f ^far(e)w ^ther(e)to ^us(e)net conf(e)renc circumf(e)renc ^fred(e)ric ^els(e)w ^her(e)b ^befor(e)h ^troubl(e)s ^singl(e)t ^trad(e)[mo] ^scor(e)[cb] ^bottl(e)n ^entir(e)ty ^link(e)din ^ic(e)[bl] ^ic(e)cap ^berk(e)l ^lik(e)l ^unlik(e)l ^liv(e)l ^eav(e)s ^car(e)tak ^car(e)giv ^bit(e)s ^ey(e)[blws] ^sal(e)s ^piec(e)m ^handl(e)b ^unfor(e)s ^fals(e)h ^su(b)tl(e)t ^typ(e)c ^juk(e)b ^w(h)it(e)[wbh] ^henc(e)f ^skat(e)b ^ston(e)[hw] ^tim(e)[lstfkbzo] ^nin(e)t[ey] ^saf(e)ty ^saf(e)g ^hous(e)[hwkb] ^hors(e)[bpm] ^hors(e)sh ^fac(e)b ^plac(e)h ^not(e)[bpw] ^mov(e)m ^mak(e)[uo] ^tak(e)[oa] ^snak(e)s ^fir(e)[wpfbsc] ^wast(e)[bl] ^cak(e)w ^typ(e)[sfw] ^cod(e)b ^lov(e)b ^wav(e)[lf] ^nam(e)[sp] ^pip(e)l ^gat(e)[wk] ^sid(e)[wblkt] ^wid(e)sp ^wid(e)sc ^on(e)s ^on(e)t ^ther(e)[fba] ^wher(e)[ab] ^pric(e)l ^spac(e)sh ^spac(e)cr ^gam(e)[pb] ^cas(e)[bw] ^grap(e)[fv] ^pin(e)a ^liv(e)st ^lik(e)w ^fram(e)w ^fil(e)[ns] ^stor(e)[fhk] ^stak(e)h ^shar(e)h ^war(e)h ^mil(e)s ^g(u)id(e)l ^for(e)[fghc] ^for(e)s[aehi] ^for(e)t[heao] ^for(e)[wam]
+# w / wh
+^t(w)o ^ans(w)er ^s(w)ord ^cross(w){o}rd ^(w)ho$ ^(w)hom ^(w)hos ^(w)hol ^(w)hoev ^(w)hol(e)s ^w(h)oa ^w(h)oo ^w(h)opp ^(w)hor ^green(w)ich ^nor(w)ich ^a(w)ry ^re(w)rit ^re(w)rot ^type(w)rit ^typ(e)(w)rit ^play(w)right ^copy(w)rit ^raw{h}ide ^cow{h} [lr]ow{h} ^saw{h}
+# h
+^(h)our ^(h)onest ^dis(h)onest ^(h)onor ^dis(h)onor ^(h)onour ^dis(h)onour ^(h)eir ^ve(h)icle ^shep(h)erd ^ex(h)aust ^ex(h)ibi ^ex(h)ilar ^ex(h)ort ^pro(h)ibition ^anni(h)il ^ne(h)em ^k(h)[aeiou] ^mik(h)ail ^sik(h) ^co(h)en ^jo(h)n ^t(h)omas ^t(h)ames ^t(h)ai ^t(h)eresa ^t(h)yme$ ^est(h)er ^post(h)umous ^as(th)ma ^is(th)mus
+^spag(h)etti ^afg(h)an ^ging(h)am ^ding(h)y ^yog(h)urt ^ag(h)ast ^sorg(h)um ^pittsburg(h) ^edinbur(gh)
+^ya(ch)t ^sc(h)ool ^presc(h)ool ^sc(h)ola ^sc(h)ed ^sc(h)em ^sc(h)oo ^c(h)aos ^c(h)aot ^c(h)em ^bioc(h)em ^c(h)aract ^c(h)arisma ^c(h)ord ^c(h)orus ^c(h)oir ^c(h)oreo ^c(h)oler ^c(h)olest ^c(h)oral ^c(h)ameleon ^c(h)rist ^ec(h)o
+^ac(h)e ^ac(h)ing ^headac(h)e ^toothac(h)e ^heartac(h)e ^backac(h)e ^stomachac(h)e ^earac(h)e ^stomac(h) ^arc(h)it ^arc(h)iv ^arc(h)aic ^moc(h)a ^zac(h) ^mac(h)$ ^mec(h)$ ^c(h)i$ ^czec(h) masoc(h)is ^bac(h)$ enbac(h)$ ^resc(h)ed ^unsc(h)ed ^c{h}emise ^arc(h)aeo ^arc(h)eo ^arc(h)ang ^tec(h) ^biotec(h) ^psyc(h) ^mec(h)an ^orc(h)estra ^orc(h)id ^monarc(h) ^hierarc(h) ^anarc(h) ^patriarc(h) ^matriarc(h) ^anc(h)or ^epoc(h) ^bronc(h) ^sync(h) ^async(h) ^mic(h)ael ^nic(h)olas ^zucc(h)ini ^pinocc(h)io ^gnocc(h)i ^munic(h) ^melanc(h)ol ^c(h)ianti
+# gh that is sounded
+^enou{gh} ^rou{gh} ^tou{gh} ^cou{gh} ^trou{gh} ^lau{gh} ^drau{gh} ^slou{gh} ^u{g}(h)$ ^bi{gh}orn ^bi{gh}ead ^pi{gh}ead ^clou{gh}$ ^hiccou(gh)
+# b, p, t, l and others
+^lam(b)da ^de(b)t ^inde(b)t ^dou(b)t ^undou(b)t ^redou(b)t ^su(b)tl[ey] ^clim(b)er ^plum(b)er ^bom(b)er ^thum(b) ^dum(b)b ^dum(b)f ^tom(b)s ^num(b)ness ^num(b)ly
+^recei(p)t ^cou(p)$ ^cou(p)s$ ^cor(ps)$ ^ras(p)b ^cu(p)b ^{k}nuth ^{k}nut$ ^n(g)uyen ^{p}sst ^{g}nu$ ^psa(l)m
+^lis(t)en ^glis(t)en ^fas(t)en ^unfas(t)en ^has(t)en ^chas(t)en ^mois(t)en ^c(h)ris(t)en ^of(t)en ^sof(t)en ^mor(t)gage ^c(h)ris(t)m ^mus(t)n
+^balle(t) ^bouq(u)e(t) ^buffe(t)$ ^buffe(t)s$ ^gourme(t) ^croche(t) ^croq(u)e(t) ^ricoche(t) ^sache(t) ^chale(t) ^cabare(t) ^bere(t)$ ^bere(t)s$ ^depo(t) ^debu{t}an ^debu(t) ^rappor(t)$ ^chevrole(t) ^peugeo(t) ^merlo(t) ^pino(t) ^escargo(t)
+^ca(l)m ^beca(l)m ^pa(l)m ^napa(l)m ^ba(l)m ^emba(l)m ^qua(l)m ^a(l)ms$ ^a(l)mond ^sa{l}monel ^sa(l)mon ^ha(l)f ^beha(l)f ^ca(l)f ^ha(l)v[ei] ^ca(l)ve$ ^ca(l)ves$ ^ta(l)k ^wa(l)k ^cha(l)k ^sta(l)k ^fo(l)k ^yo(l)k ^{a}lk ^[cw]ou(l)d ^shou{l}der ^shou(l)d ^co(lo)nel ^linco(l)n
+^i(s)land ^i(s)l(e)$ ^i(s)l(e)s$ ^i(s)let ^ai(s)l ^debri(s) ^vi(s)count ^rende(z)vou(s) ^illinoi(s) ^arkansa(s) ^bourgeoi(s) ^apropo(s) ^chassi(s) ^mone(t)$ ^parq(u)e(t) ^fau(x) ^bordeau(x) ^siou(x)$ ^siou(x)
+^we(d)n(e)sday ^han(d)k ^han(d)som ^gran(d)ma ^gran(d)pa$ ^gran(d)pas$ ^win(d)sor
+^indi(c)t ^connecti(c)ut ^wor(ce)ster ^lei(ce)ster ^glou(ce)ster ^su(b)p(o)ena ^ph(o)enix ^mus(c)l ^corpus(c)l ^(c)zar ^vi(c)tual ^as{c}ii$ ^cons{c}i ^uncons{c}i ^subcons{c}i ^lus{c}i ^omnis{c}i ^pres{c}i ^fas{c}is ^cres{c}endo ^s{c}eptic
+^champa(g)n ^colo(g)n ^bolo(g)na ^lasa(g)na ^vi(g)nette ^poi(g)nant ^mi(g)non
+^un(k)n ^pen(k)ni ^jack(k)ni ^autum(n)$ ^dam(n)$ ^dam(n)[ei] ^condem{n}a ^condem(n) ^solem(n)ly ^gover(n)ment
+# silent u
+^b(u)il[dt] ^reb(u)il[dt] ^outb(u)il[dt] ^b(u)y ^bisc(u)it ^circ{u}it[oy]u ^circ(u)it ^conq(u)er ^lacq(u)er ^liq(u)or ^mosq(u)ito ^etiq(u)ett ^manneq(u)in ^bag(u)ett ^disg(u)is ^beg(u)il ^portug(u)es ^marq(u)ee ^masq(u)era g(u)ard ^g(u)ar[at] ^g(u)[eiy] ^vac(u)um ^tourniq(u)e
+
+# ---------- 2. General patterns ----------
+@learned
+# -ically, house's, -fred, -bred
+ic(a)lly [szxcg]{e}'s$ [cs]h{e}'s$ fr{e}d$ br{e}d$
+# word starts
+^(k)n[aeiou] ^(g)n[aeiou] ^(p)ne[uw] ^(p)ter[oy] ^(p)tol ^(p)s[aeiy][a-z] ^(m)nem ^(w)r[aeiouy] ^r(h)[aeiouy] ^g(h)[aeiou] ^(t)sun ^(t)sar
+# wh, consonant + wr, rrh
+w(h)[aeiy] C(w)r rr(h) ng(h)$
+# -ign, -gm
+i(g)n$ i(g)ns$ i(g)ned$ i(g)ning i(g)ner i(g)nment i(g)nly i(g)nty i(g)nage i(g)npost V(g)m$ V(g)ms$
+# igh, ough, augh
+i(gh) u(gh) [a-z]V[nlr]?(d)t$ [a-z][aeo]u(x)$
+# -mb, -mn
+Vm(b)$ Vm(b)s$ Vm(b)ed$ Vm(b)ing Vm(n)$ Vm(n)s$
+# sce, sci, scy
+[a-z]s{c}i[au] s(c)[eiy]
+# -stle
+s(t)le$ s(t)les$ s(t)led$ s(t)ler s(t)ling
+# -alk, -olk
+a(l)k$ a(l)ks$ a(l)ked$ a(l)king a(l)ker o(l)k$ o(l)ks$
+# chr, acq, -ah, -oh
+sc{h}r nc{h}ro ^arc{h}r c(h)r a(c)q [aeiou](h)$ [aeiou](h)s$
+# -gue, -que
+que(ue)
+V[nr]?g(ue)$ V[nr]?g(ue)s$ V[nr]?g(ue)d$ ig(u)ing V[rs]?q(ue)$ V[rs]?q(ue)s$ V[rs]?q(ue)d$ Vq(ue)ly Vq(ue)ness Vg(ue)ly Vg(ue)ness
+# silent e at the end of a word
+'r(e)$ 'v(e)$ [a-z]y(e)$ [a-z]y(e)s$ VCC?C?C?(e)$
+# -es, except after s x z c g ch sh
+VC?C?C?[bdfklmnprtvwy](e)s$ Vth(e)s$
+# -ed, except after t and d
+VC?C?C?[bcfghjklmnprsvwxyzq](e)d$
+# silent e inside a word
+VCC?(e)ly$ VCC?C?(e)less VCC?(e)ful VCC?C?(e)ment VCC?C?(e)ness VCC?(e)some

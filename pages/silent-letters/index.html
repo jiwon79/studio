@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffd23f">
+  <meta name="description" content="A font that fades what you don’t pronounce. Type anything in English.">
+  <link rel="canonical" href="https://studio.jiiwon.com/silent-letters/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://studio.jiiwon.com/silent-letters/">
+  <meta property="og:title" content="Silent Letters">
+  <meta property="og:description" content="A font that fades what you don’t pronounce. Type anything in English.">
+  <meta property="og:image" content="https://studio.jiiwon.com/silent-letters/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Silent Letters set in its own font on yellow: “Every Wednesday, the knight queues for lasagna.” with the silent letters faded">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Silent Letters">
+  <meta name="twitter:description" content="A font that fades what you don’t pronounce. Type anything in English.">
+  <meta name="twitter:image" content="https://studio.jiiwon.com/silent-letters/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Silent Letters set in its own font on yellow: “Every Wednesday, the knight queues for lasagna.” with the silent letters faded">
+  <title>Silent Letters</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="full">
+<header>
+  <h1>Silent Letters is a font that fades what you don’t pronounce.</h1>
+  <a href="assets/SilentLetters-Regular.ttf" download>Download the font</a>
+</header>
+
+<textarea id="type" rows="1" spellcheck="false" autocomplete="off" aria-label="Type anything in English" placeholder="Type anything">Every Wednesday, the knight queues for lasagna.</textarea>
+
+<div class="controls">
+  <ul class="words" aria-label="Words to try">
+    <li><button>queue</button></li><li><button>psychology</button></li><li><button>colonel</button></li>
+    <li><button>through</button></li><li><button>receipt</button></li><li><button>handkerchief</button></li>
+    <li><button>Worcester</button></li><li><button>pterodactyl</button></li>
+  </ul>
+  <label class="switch"><input type="checkbox" role="switch" id="fade" checked> Fade silent letters</label>
+</div>
+
+<footer>
+  <p>The fading happens inside the font file, not in a script. Copy the text and every letter comes with it.</p>
+  <p>It follows spelling rules checked against the CMU Pronouncing Dictionary. It still misses some words, mostly names. English only. Based on Geist, free under the <a href="assets/OFL.txt">Open Font License</a>.</p>
+</footer>
+
+
+<script type="module" src="script.ts"></script>
+</body>
+</html>
