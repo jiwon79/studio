@@ -16,4 +16,5 @@ Faded letters use colour 0 of the font's palette, a translucent grey. They do no
 follow `color`, so pages set a matching colour with `@font-palette-values`
 (see `style.css`).
 
-The rules and build scripts are kept outside this repository.
+Do not edit the font files by hand. Change the rules in `scripts/silent-letters/`
+and rebuild: see [the rebuild guide](../../../docs/artworks/silent-letters/rebuild-guide.md).

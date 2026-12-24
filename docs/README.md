@@ -71,6 +71,10 @@ docs/
 
 - [`rebuild-guide.md`](./artworks/runway-walk/rebuild-guide.md) - 원본 영상·모델 준비, 인물과 동작 재추출, 사진 배포본 생성 절차와 별도 Python 환경 기록
 
+### Silent Letters
+
+- [`rebuild-guide.md`](./artworks/silent-letters/rebuild-guide.md) - 묵음 규칙을 고치고 폰트를 다시 만들어 검사하는 절차와 규칙 문법
+
 ### 솜결 (Soft Forms)
 
 - [`architecture.md`](./artworks/soft-forms/architecture.md) - 화면 터치를 3D 표면에서 찾기, 부드러운 몸체 변형, 털 표현과 부착을 큰 문제별로 설명
