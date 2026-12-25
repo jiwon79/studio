@@ -19,7 +19,7 @@ function mark(word: string): string {
 
 test.each([
   '(k)ni(gh)t', 'We(d)n(e)sday', 'que(ue)', '(p)syc(h)ology', 'recei(p)t', 'Wor(ce)ster',
-  'throu(gh)', 'enough', 'si(g)n', 'signal', '(h)onest', 'hous(e)', 'recipe',
+  'throu(gh)', 'enough', 'si(g)n', 'signal', '(h)onest', 'hous(e)', 'recipe', '(D)jango', 'DJing',
 ])('the font fades only the silent letters: %s', expected => {
   expect(mark(expected.replace(/[()]/g, ''))).toBe(expected);
 });

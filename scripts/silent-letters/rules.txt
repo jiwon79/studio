@@ -40,7 +40,7 @@
 ^balle(t) ^bouq(u)e(t) ^buffe(t)$ ^buffe(t)s$ ^gourme(t) ^croche(t) ^croq(u)e(t) ^ricoche(t) ^sache(t) ^chale(t) ^cabare(t) ^bere(t)$ ^bere(t)s$ ^depo(t) ^debu{t}an ^debu(t) ^rappor(t)$ ^chevrole(t) ^peugeo(t) ^merlo(t) ^pino(t) ^escargo(t)
 ^ca(l)m ^beca(l)m ^pa(l)m ^napa(l)m ^ba(l)m ^emba(l)m ^qua(l)m ^a(l)ms$ ^a(l)mond ^sa{l}monel ^sa(l)mon ^ha(l)f ^beha(l)f ^ca(l)f ^ha(l)v[ei] ^ca(l)ve$ ^ca(l)ves$ ^ta(l)k ^wa(l)k ^cha(l)k ^sta(l)k ^fo(l)k ^yo(l)k ^{a}lk ^[cw]ou(l)d ^shou{l}der ^shou(l)d ^co(lo)nel ^linco(l)n
 ^i(s)land ^i(s)l(e)$ ^i(s)l(e)s$ ^i(s)let ^ai(s)l ^debri(s) ^vi(s)count ^rende(z)vou(s) ^illinoi(s) ^arkansa(s) ^bourgeoi(s) ^apropo(s) ^chassi(s) ^mone(t)$ ^parq(u)e(t) ^fau(x) ^bordeau(x) ^siou(x)$ ^siou(x)
-^we(d)n(e)sday ^han(d)k ^han(d)som ^gran(d)ma ^gran(d)pa$ ^gran(d)pas$ ^win(d)sor
+^we(d)n(e)sday ^han(d)k ^han(d)som ^gran(d)ma ^gran(d)pa$ ^gran(d)pas$ ^win(d)sor ^{d}jing$ ^{d}jed$ ^{d}jia?$ ^{d}jay
 ^indi(c)t ^connecti(c)ut ^wor(ce)ster ^lei(ce)ster ^glou(ce)ster ^su(b)p(o)ena ^ph(o)enix ^mus(c)l ^corpus(c)l ^(c)zar ^vi(c)tual ^as{c}ii$ ^cons{c}i ^uncons{c}i ^subcons{c}i ^lus{c}i ^omnis{c}i ^pres{c}i ^fas{c}is ^cres{c}endo ^s{c}eptic
 ^champa(g)n ^colo(g)n ^bolo(g)na ^lasa(g)na ^vi(g)nette ^poi(g)nant ^mi(g)non
 ^un(k)n ^pen(k)ni ^jack(k)ni ^autum(n)$ ^dam(n)$ ^dam(n)[ei] ^condem{n}a ^condem(n) ^solem(n)ly ^gover(n)ment
@@ -52,7 +52,7 @@
 # -ically, house's, -fred, -bred
 ic(a)lly [szxcg]{e}'s$ [cs]h{e}'s$ fr{e}d$ br{e}d$
 # word starts
-^(k)n[aeiou] ^(g)n[aeiou] ^(p)ne[uw] ^(p)ter[oy] ^(p)tol ^(p)s[aeiy][a-z] ^(m)nem ^(w)r[aeiouy] ^r(h)[aeiouy] ^g(h)[aeiou] ^(t)sun ^(t)sar
+^(k)n[aeiou] ^(g)n[aeiou] ^(p)ne[uw] ^(p)ter[oy] ^(p)tol ^(p)s[aeiy][a-z] ^(m)nem ^(w)r[aeiouy] ^r(h)[aeiouy] ^g(h)[aeiou] ^(t)sun ^(t)sar ^(d)j[aeiou]
 # wh, consonant + wr, rrh
 w(h)[aeiy] C(w)r rr(h) ng(h)$
 # -ign, -gm
