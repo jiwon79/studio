@@ -1,0 +1,1793 @@
+{
+ "halfSpan": 560,
+ "xRange": [
+  -1.06,
+  1.06
+ ],
+ "yRange": [
+  -0.76,
+  1.32
+ ],
+ "body": 0.05,
+ "pivot": 0.05,
+ "specimens": [
+  {
+   "id": "USNMENT00804728",
+   "name": "Agatasa calydonia",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/38faf15b4-43f1-499a-b6a0-59568675e8a8",
+   "antennae": [
+    34.4,
+    33.0
+   ],
+   "tail": 0.694,
+   "hue": 74,
+   "chroma": 17.2,
+   "light": 53.6
+  },
+  {
+   "id": "USNMENT00658956",
+   "name": "Agrias aedon",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/38b20c794-ce77-4e4f-b4d7-f3b872b96559",
+   "antennae": [
+    33.9,
+    32.5
+   ],
+   "tail": 0.685,
+   "hue": 7,
+   "chroma": 26.4,
+   "light": 15.6
+  },
+  {
+   "id": "USNMENT00675120",
+   "name": "Agrias amydon",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3d9b903aa-9fc0-441c-a95d-9cdcd4d70c8d",
+   "antennae": [
+    43.7,
+    42.7
+   ],
+   "tail": 0.806,
+   "hue": 63,
+   "chroma": 26.2,
+   "light": 23.1
+  },
+  {
+   "id": "USNMENT00675243",
+   "name": "Agrias beata",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3954c0ded-9552-4fb3-a546-eb65e9076a93",
+   "antennae": [
+    42.6,
+    42.3
+   ],
+   "tail": 0.788,
+   "hue": 303,
+   "chroma": 21.7,
+   "light": 10.9
+  },
+  {
+   "id": "USNMENT00658643",
+   "name": "Agrias sardanapalus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3db15ff12-ecd8-4f7c-a59e-70fdff3d07d8",
+   "antennae": [
+    41.0,
+    39.0
+   ],
+   "tail": 0.815,
+   "hue": 13,
+   "chroma": 25.8,
+   "light": 16.3
+  },
+  {
+   "id": "USNMENT00804747",
+   "name": "Anaea troglodyta",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3fcecc87f-ca07-4d55-b8cc-b35b99d704b9",
+   "antennae": [
+    14.9,
+    14.1
+   ],
+   "tail": 0.653,
+   "hue": 68,
+   "chroma": 47.5,
+   "light": 56.2
+  },
+  {
+   "id": "USNMENT00781303",
+   "name": "Anteos maerula",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3d5530ca8-e9cd-40b8-b852-5d7dd7f0b864",
+   "antennae": [
+    26.4,
+    27.9
+   ],
+   "tail": 0.719,
+   "hue": 99,
+   "chroma": 58.9,
+   "light": 86.3
+  },
+  {
+   "id": "USNMENT00804042",
+   "name": "Aporia agathon",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3378d2f22-e642-4ea5-a2b3-ab83ac13b9b3",
+   "antennae": [
+    44.9,
+    44.7
+   ],
+   "tail": 0.692,
+   "hue": 78,
+   "chroma": 24.3,
+   "light": 42.4
+  },
+  {
+   "id": "USNMENT00804016",
+   "name": "Aporia bieti",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3b5558baf-c6a0-43ce-9e6a-39d5390c4b8d",
+   "antennae": [
+    39.1,
+    34.7
+   ],
+   "tail": 0.574,
+   "hue": 65,
+   "chroma": 7.0,
+   "light": 76.0
+  },
+  {
+   "id": "USNMENT00804713",
+   "name": "Archaeoprepona amphimachus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/39decc74a-03db-43dd-a937-3f679c9d5fe9",
+   "antennae": [
+    36.5,
+    34.4
+   ],
+   "tail": 0.663,
+   "hue": 73,
+   "chroma": 22.9,
+   "light": 31.2
+  },
+  {
+   "id": "USNMENT00804717",
+   "name": "Archaeoprepona licomedes",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/39265f7c0-4064-41f4-9786-87b872cde340",
+   "antennae": [
+    37.7,
+    37.2
+   ],
+   "tail": 0.62,
+   "hue": 73,
+   "chroma": 22.3,
+   "light": 28.1
+  },
+  {
+   "id": "USNMENT00804711",
+   "name": "Archaeoprepona meander",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3e8bebe29-fee2-470a-9b3b-0bfc79c5ebb2",
+   "antennae": [
+    35.7,
+    30.9
+   ],
+   "tail": 0.644,
+   "hue": 81,
+   "chroma": 21.5,
+   "light": 32.9
+  },
+  {
+   "id": "USNMENT00804437",
+   "name": "Archonias eurytele",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3e4051f5f-d4fc-4848-b2ec-0af4352cf2e8",
+   "antennae": [
+    47.7,
+    46.3
+   ],
+   "tail": 0.694,
+   "hue": 66,
+   "chroma": 19.6,
+   "light": 27.6
+  },
+  {
+   "id": "USNMENT00804440",
+   "name": "Archonias theano",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/33b539f0a-018b-4b14-bcea-d261f2d2ea59",
+   "antennae": [
+    56.3,
+    56.5
+   ],
+   "tail": 0.319,
+   "hue": 71,
+   "chroma": 20.9,
+   "light": 46.8
+  },
+  {
+   "id": "USNMENT00672200",
+   "name": "Atrophaneura hageni",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/30edffb79-a896-4c52-b2d3-7218b88d9208",
+   "antennae": [
+    35.3,
+    34.9
+   ],
+   "tail": 0.776,
+   "hue": 67,
+   "chroma": 11.1,
+   "light": 28.4
+  },
+  {
+   "id": "USNMENT00672171",
+   "name": "Atrophaneura horishana",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3922b576d-7e34-46d5-9120-2353fa79e6bf",
+   "antennae": [
+    23.8,
+    27.1
+   ],
+   "tail": 0.679,
+   "hue": 76,
+   "chroma": 4.8,
+   "light": 12.6
+  },
+  {
+   "id": "USNMENT00672202",
+   "name": "Atrophaneura sycorax",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/352aba7b0-bc27-409b-b147-240e3026b076",
+   "antennae": [
+    36.3,
+    35.2
+   ],
+   "tail": 0.683,
+   "hue": 71,
+   "chroma": 14.0,
+   "light": 28.7
+  },
+  {
+   "id": "USNMENT00674858",
+   "name": "Battus chalceus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/35b0f3724-c1ea-40fb-9714-307796cd8ebd",
+   "antennae": [
+    47.7,
+    47.0
+   ],
+   "tail": 0.711,
+   "hue": 88,
+   "chroma": 19.9,
+   "light": 27.0
+  },
+  {
+   "id": "USNMENT00678552",
+   "name": "Battus crassus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/31ad770bb-1e09-4383-8e47-642ab742a930",
+   "antennae": [
+    42.2,
+    41.2
+   ],
+   "tail": 0.745,
+   "hue": 71,
+   "chroma": 12.5,
+   "light": 18.6
+  },
+  {
+   "id": "USNMENT00674799",
+   "name": "Battus laodamas",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3fd7deee4-3be3-41e2-874c-75f6883cadea",
+   "antennae": [
+    48.5,
+    47.8
+   ],
+   "tail": 0.688,
+   "hue": 86,
+   "chroma": 23.1,
+   "light": 32.6
+  },
+  {
+   "id": "USNMENT00781958",
+   "name": "Cepora aspasia",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/364f31d69-6104-47af-a678-62332e66dd01",
+   "antennae": [
+    36.9,
+    40.7
+   ],
+   "tail": 0.751,
+   "hue": 81,
+   "chroma": 29.5,
+   "light": 64.5
+  },
+  {
+   "id": "USNMENT00804622",
+   "name": "Charaxes acraeoides",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3255fefc9-3471-44fc-bcc6-ceec306c2a3a",
+   "antennae": [
+    61.3,
+    61.3
+   ],
+   "tail": 0.801,
+   "hue": 65,
+   "chroma": 23.2,
+   "light": 27.8
+  },
+  {
+   "id": "USNMENT00804550",
+   "name": "Charaxes analava",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/37a617d83-0736-4e9c-bcf9-80027b61e8c0",
+   "antennae": [
+    20.8,
+    25.8
+   ],
+   "tail": 0.572,
+   "hue": 80,
+   "chroma": 26.7,
+   "light": 49.7
+  },
+  {
+   "id": "USNMENT00804588",
+   "name": "Charaxes andranadorus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3d1c98a8f-b7de-486f-a7ec-e995bea59e07",
+   "antennae": [
+    35.3,
+    40.2
+   ],
+   "tail": 0.651,
+   "hue": 65,
+   "chroma": 34.7,
+   "light": 29.7
+  },
+  {
+   "id": "USNMENT00804638",
+   "name": "Charaxes anticlea",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/348d03fa0-3c66-4ba7-8f14-5574ff7ca1ee",
+   "antennae": [
+    34.1,
+    32.4
+   ],
+   "tail": -0.042,
+   "hue": 77,
+   "chroma": 46.8,
+   "light": 63.8
+  },
+  {
+   "id": "USNMENT00804600",
+   "name": "Charaxes bohemani",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3500bafb4-b0c4-448e-a406-bf14d3342a7c",
+   "antennae": [
+    38.0,
+    37.4
+   ],
+   "tail": 0.728,
+   "hue": 64,
+   "chroma": 9.6,
+   "light": 40.3
+  },
+  {
+   "id": "USNMENT00804578",
+   "name": "Charaxes brutus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/39711ee35-cc33-4186-a284-12ea4d77da9a",
+   "antennae": [
+    37.8,
+    37.0
+   ],
+   "tail": 0.679,
+   "hue": 65,
+   "chroma": 14.7,
+   "light": 26.9
+  },
+  {
+   "id": "USNMENT00804552",
+   "name": "Charaxes candiope",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3b711b5c2-3d13-4bf9-958a-40c6d31a23df",
+   "antennae": [
+    42.7,
+    39.8
+   ],
+   "tail": 0.699,
+   "hue": 72,
+   "chroma": 41.4,
+   "light": 47.0
+  },
+  {
+   "id": "USNMENT00804608",
+   "name": "Charaxes cithaeron",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3bc2f993a-0b0f-4c00-ae2f-3eed1e23dbcd",
+   "antennae": [
+    27.7,
+    30.7
+   ],
+   "tail": 0.683,
+   "hue": 64,
+   "chroma": 18.5,
+   "light": 45.9
+  },
+  {
+   "id": "USNMENT00804661",
+   "name": "Charaxes doubledayi",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/38fc9e8a0-6229-4007-96bb-3dce81b1e285",
+   "antennae": [
+    33.7,
+    33.5
+   ],
+   "tail": 0.779,
+   "hue": 25,
+   "chroma": 9.1,
+   "light": 13.4
+  },
+  {
+   "id": "USNMENT00804586",
+   "name": "Charaxes druceanus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3dab55c85-1b82-489f-8c6b-be6c38e4e1e6",
+   "antennae": [
+    38.3,
+    39.5
+   ],
+   "tail": 0.654,
+   "hue": 68,
+   "chroma": 35.9,
+   "light": 37.8
+  },
+  {
+   "id": "USNMENT00804672",
+   "name": "Charaxes eurialus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/318ba1996-90e3-40f1-b072-0990e15aab62",
+   "antennae": [
+    29.3,
+    26.4
+   ],
+   "tail": 0.631,
+   "hue": 69,
+   "chroma": 21.1,
+   "light": 26.2
+  },
+  {
+   "id": "USNMENT00804546",
+   "name": "Charaxes fulvescens",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3570ff289-2ec1-46e2-a585-6eafad87df19",
+   "antennae": [
+    26.6,
+    22.9
+   ],
+   "tail": 0.467,
+   "hue": 68,
+   "chroma": 37.9,
+   "light": 54.4
+  },
+  {
+   "id": "USNMENT00804571",
+   "name": "Charaxes jasius",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/31809b112-8b15-430e-aaa1-16caedf6077c",
+   "antennae": [
+    36.1,
+    38.1
+   ],
+   "tail": 0.604,
+   "hue": 73,
+   "chroma": 23.0,
+   "light": 29.3
+  },
+  {
+   "id": "USNMENT00804619",
+   "name": "Charaxes nobilis",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3ca0a2563-3702-4c67-a0da-a9061efecee8",
+   "antennae": [
+    42.6,
+    43.1
+   ],
+   "tail": 0.774,
+   "hue": 81,
+   "chroma": 13.5,
+   "light": 40.8
+  },
+  {
+   "id": "USNMENT00804625",
+   "name": "Charaxes penricei",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3e7664e44-c4ce-48fc-bae8-d4934ee842fa",
+   "antennae": [
+    40.0,
+    39.5
+   ],
+   "tail": 0.851,
+   "hue": 63,
+   "chroma": 15.7,
+   "light": 36.3
+  },
+  {
+   "id": "USNMENT00804584",
+   "name": "Charaxes pollux",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/38f351dd0-07e6-40e7-9b15-586411fa4d69",
+   "antennae": [
+    40.2,
+    41.2
+   ],
+   "tail": 0.694,
+   "hue": 71,
+   "chroma": 38.2,
+   "light": 35.8
+  },
+  {
+   "id": "USNMENT00804589",
+   "name": "Charaxes richelmanni",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/312f6bb54-19da-4b68-abde-93bcf448449a",
+   "antennae": [
+    44.4,
+    44.1
+   ],
+   "tail": 0.851,
+   "hue": 58,
+   "chroma": 22.9,
+   "light": 19.1
+  },
+  {
+   "id": "USNMENT00804602",
+   "name": "Charaxes smaragdalis",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/326719b03-d51b-4ca1-b411-65763f236bf0",
+   "antennae": [
+    42.7,
+    41.2
+   ],
+   "tail": 0.692,
+   "hue": 63,
+   "chroma": 16.8,
+   "light": 40.8
+  },
+  {
+   "id": "USNMENT00804620",
+   "name": "Charaxes superbus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/31dc7bcb3-8944-4493-ae93-10444361ebc8",
+   "antennae": [
+    34.4,
+    33.2
+   ],
+   "tail": 0.674,
+   "hue": 76,
+   "chroma": 18.7,
+   "light": 40.6
+  },
+  {
+   "id": "USNMENT00804544",
+   "name": "Charaxes varanes",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3cefa3f89-a223-4683-8d0f-7567dd68d004",
+   "antennae": [
+    25.2,
+    21.6
+   ],
+   "tail": 0.602,
+   "hue": 64,
+   "chroma": 37.6,
+   "light": 58.1
+  },
+  {
+   "id": "USNMENT00804618",
+   "name": "Charaxes zingha",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/36656b77b-95cc-46cf-8969-5549e0cae469",
+   "antennae": [
+    25.3,
+    25.4
+   ],
+   "tail": 0.647,
+   "hue": 69,
+   "chroma": 36.7,
+   "light": 36.7
+  },
+  {
+   "id": "USNMENT00804678",
+   "name": "Charaxes marmax",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/347e7da56-8311-4b1e-b4e4-d8b3e5ea8e88",
+   "antennae": [
+    30.4,
+    30.5
+   ],
+   "tail": 0.62,
+   "hue": 80,
+   "chroma": 62.9,
+   "light": 71.3
+  },
+  {
+   "id": "USNMENT00781576",
+   "name": "Colotis amata",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3ccce01b0-b851-4fda-bf86-5966230ac350",
+   "antennae": [
+    27.2,
+    25.4
+   ],
+   "tail": 0.815,
+   "hue": 78,
+   "chroma": 26.8,
+   "light": 46.9
+  },
+  {
+   "id": "USNMENT00804758",
+   "name": "Consul fabius",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/36a1d02df-479b-41ef-b92e-c52110d2a36d",
+   "antennae": [
+    38.4,
+    36.6
+   ],
+   "tail": 0.451,
+   "hue": 72,
+   "chroma": 42.7,
+   "light": 47.1
+  },
+  {
+   "id": "USNMENT00804755",
+   "name": "Consul electra",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3ba7be7f3-8bb5-40a3-a580-bf3086e40a8a",
+   "antennae": [
+    25.5,
+    24.4
+   ],
+   "tail": 0.538,
+   "hue": 77,
+   "chroma": 37.5,
+   "light": 69.6
+  },
+  {
+   "id": "USNMENT00804046",
+   "name": "Delias acalis",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3a55e5025-7e28-4cf0-8703-dacbc8c55fd1",
+   "antennae": [
+    36.0,
+    35.5
+   ],
+   "tail": 0.62,
+   "hue": 61,
+   "chroma": 21.2,
+   "light": 37.7
+  },
+  {
+   "id": "USNMENT00804047",
+   "name": "Delias aganippe",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3983c704a-99d0-4fe2-b4ae-50af4da887c5",
+   "antennae": [
+    56.5,
+    54.6
+   ],
+   "tail": 0.785,
+   "hue": 80,
+   "chroma": 9.3,
+   "light": 55.8
+  },
+  {
+   "id": "USNMENT00804053",
+   "name": "Delias albertisi",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3dbdd7a5e-1651-494e-9bb1-9cc8fabf1598",
+   "antennae": [
+    40.2,
+    25.8
+   ],
+   "tail": 0.717,
+   "hue": 77,
+   "chroma": 20.8,
+   "light": 38.6
+  },
+  {
+   "id": "USNMENT00804063",
+   "name": "Delias aruna",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3894bfc0d-7765-47c3-a7e0-4d239c94ae70",
+   "antennae": [
+    22.8,
+    30.0
+   ],
+   "tail": 0.644,
+   "hue": 76,
+   "chroma": 52.3,
+   "light": 59.9
+  },
+  {
+   "id": "USNMENT00804069",
+   "name": "Delias bagoe",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/38f429bb4-cee8-416f-a01f-29bd7db31ca1",
+   "antennae": [
+    32.3,
+    32.8
+   ],
+   "tail": 0.672,
+   "hue": 77,
+   "chroma": 29.0,
+   "light": 55.5
+  },
+  {
+   "id": "USNMENT00804076",
+   "name": "Delias belladonna",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3e3841522-4b30-44dd-b25d-5ff2431ccc90",
+   "antennae": [
+    37.7,
+    37.5
+   ],
+   "tail": 0.635,
+   "hue": 79,
+   "chroma": 16.9,
+   "light": 34.5
+  },
+  {
+   "id": "USNMENT00804109",
+   "name": "Delias crithoe",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3aed7839d-502e-41c2-8332-9179053c64c3",
+   "antennae": [
+    43.2,
+    40.5
+   ],
+   "tail": 0.674,
+   "hue": 63,
+   "chroma": 13.2,
+   "light": 35.8
+  },
+  {
+   "id": "USNMENT00804129",
+   "name": "Delias duris",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/344e64311-3bba-4c43-b637-1e45aa5c3eca",
+   "antennae": [
+    38.3,
+    34.7
+   ],
+   "tail": 0.686,
+   "hue": 68,
+   "chroma": 13.6,
+   "light": 55.1
+  },
+  {
+   "id": "USNMENT00804134",
+   "name": "Delias elongatus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3270328ef-8ec3-47c5-98ab-2c07ee174113",
+   "antennae": [
+    48.8,
+    48.2
+   ],
+   "tail": 0.736,
+   "hue": 76,
+   "chroma": 11.1,
+   "light": 46.8
+  },
+  {
+   "id": "USNMENT00781288",
+   "name": "Dercas verhuelli",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3c1e42b58-f5e2-42dc-b482-cb262aba5db2",
+   "antennae": [
+    24.3,
+    24.8
+   ],
+   "tail": 0.538,
+   "hue": 96,
+   "chroma": 30.1,
+   "light": 82.6
+  },
+  {
+   "id": "USNMENT00781427",
+   "name": "Dismorphia amphione",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3db301b66-6b87-4af2-abfb-0654b94c1f06",
+   "antennae": [
+    47.6,
+    46.4
+   ],
+   "tail": 0.635,
+   "hue": 69,
+   "chroma": 32.3,
+   "light": 50.0
+  },
+  {
+   "id": "USNMENT00781431",
+   "name": "Dismorphia astyocha",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/33bc0bf42-db96-4abe-816c-75c6648db3b8",
+   "antennae": [
+    63.1,
+    63.3
+   ],
+   "tail": 0.351,
+   "hue": 75,
+   "chroma": 30.2,
+   "light": 45.8
+  },
+  {
+   "id": "USNMENT00781649",
+   "name": "Eronia leda",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/30a0d590d-34d3-40df-ad64-1acc13ec7f6d",
+   "antennae": [
+    41.4,
+    37.7
+   ],
+   "tail": 0.776,
+   "hue": 95,
+   "chroma": 63.1,
+   "light": 90.0
+  },
+  {
+   "id": "USNMENT00658626",
+   "name": "Euryades duponchelii",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3ef49e2ae-0f5a-4ed0-871b-74f0a0c29f84",
+   "antennae": [
+    33.8,
+    33.7
+   ],
+   "tail": 0.67,
+   "hue": 78,
+   "chroma": 29.4,
+   "light": 55.6
+  },
+  {
+   "id": "USNMENT00804692",
+   "name": "Euxanthe wakefieldi",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3e62f9195-5832-47f6-8881-d8c927c5a708",
+   "antennae": [
+    21.5,
+    21.1
+   ],
+   "tail": 0.611,
+   "hue": 62,
+   "chroma": 12.1,
+   "light": 39.1
+  },
+  {
+   "id": "USNMENT00804848",
+   "name": "Fountainea centaurus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3fd93e44f-2c81-4fd3-b2db-d381e5e74d91",
+   "antennae": [
+    22.5,
+    20.3
+   ],
+   "tail": 0.717,
+   "hue": 56,
+   "chroma": 26.9,
+   "light": 25.0
+  },
+  {
+   "id": "USNMENT00804852",
+   "name": "Fountainea nessus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/30955e492-686c-4a70-83a4-0c61b204f96b",
+   "antennae": [
+    18.6,
+    14.0
+   ],
+   "tail": 0.619,
+   "hue": 64,
+   "chroma": 31.9,
+   "light": 50.5
+  },
+  {
+   "id": "USNMENT00781282",
+   "name": "Gonepteryx burmensis",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/32073f1a1-08de-41cf-a1c5-3d6d4d32fcaf",
+   "antennae": [
+    21.6,
+    22.6
+   ],
+   "tail": 0.726,
+   "hue": 93,
+   "chroma": 60.9,
+   "light": 86.3
+  },
+  {
+   "id": "USNMENT00781669",
+   "name": "Hebomoia leucippe",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/364886852-1e9c-4cad-8a28-8fae060709ae",
+   "antennae": [
+    42.4,
+    42.2
+   ],
+   "tail": 0.769,
+   "hue": 70,
+   "chroma": 45.5,
+   "light": 67.4
+  },
+  {
+   "id": "USNMENT00781657",
+   "name": "Ixias balice",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/31dcf0f2e-25d4-419e-ae0b-a62099c61e10",
+   "antennae": [
+    34.7,
+    34.5
+   ],
+   "tail": 0.781,
+   "hue": 88,
+   "chroma": 52.0,
+   "light": 67.0
+  },
+  {
+   "id": "USNMENT00781664",
+   "name": "Ixias marianne",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/31ceeb481-fc85-4f57-808e-7d2739bf92d3",
+   "antennae": [
+    39.4,
+    37.5
+   ],
+   "tail": 0.661,
+   "hue": 75,
+   "chroma": 35.5,
+   "light": 63.3
+  },
+  {
+   "id": "USNMENT00804307",
+   "name": "Leodonta dysoni",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3c3ba4b50-b00d-475a-87a1-43811b4b4f8d",
+   "antennae": [
+    60.1,
+    58.3
+   ],
+   "tail": 0.713,
+   "hue": 69,
+   "chroma": 15.8,
+   "light": 53.8
+  },
+  {
+   "id": "USNMENT00781832",
+   "name": "Leptophobia caesia",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/31b93c254-cdfc-4f51-b990-fb1125ba919d",
+   "antennae": [
+    45.9,
+    45.8
+   ],
+   "tail": 0.81,
+   "hue": 51,
+   "chroma": 12.1,
+   "light": 43.2
+  },
+  {
+   "id": "USNMENT00781475",
+   "name": "Lieinix nemesis",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3bfa23f6e-461a-4d32-afef-fe7d7f527cb2",
+   "antennae": [
+    47.8,
+    49.4
+   ],
+   "tail": 0.71,
+   "hue": 79,
+   "chroma": 22.2,
+   "light": 37.9
+  },
+  {
+   "id": "USNMENT00672137",
+   "name": "Losaria coon",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/329834227-8b52-498a-8375-5d296892e4dc",
+   "antennae": [
+    42.5,
+    42.3
+   ],
+   "tail": 0.586,
+   "hue": 66,
+   "chroma": 16.3,
+   "light": 36.2
+  },
+  {
+   "id": "USNMENT00672160",
+   "name": "Losaria neptunus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/39499b239-3a47-4ba5-937a-5b4d4cf77bb5",
+   "antennae": [
+    33.5,
+    33.2
+   ],
+   "tail": 0.619,
+   "hue": 60,
+   "chroma": 9.8,
+   "light": 27.1
+  },
+  {
+   "id": "USNMENT00804768",
+   "name": "Memphis anna",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/368045f73-8337-481f-8276-448c34cde8a4",
+   "antennae": [
+    37.9,
+    34.8
+   ],
+   "tail": 0.785,
+   "hue": 49,
+   "chroma": 18.6,
+   "light": 20.1
+  },
+  {
+   "id": "USNMENT00804783",
+   "name": "Memphis hedemanni",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3c7254acd-b7df-4320-a789-65c4c423e062",
+   "antennae": [
+    37.6,
+    36.9
+   ],
+   "tail": 0.745,
+   "hue": 39,
+   "chroma": 10.8,
+   "light": 30.2
+  },
+  {
+   "id": "USNMENT00804780",
+   "name": "Memphis lemnos",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/37e2b5c2b-9dc9-4f75-bccd-d2ba0e9eef53",
+   "antennae": [
+    26.4,
+    26.2
+   ],
+   "tail": 0.669,
+   "hue": 42,
+   "chroma": 7.3,
+   "light": 20.7
+  },
+  {
+   "id": "USNMENT00804826",
+   "name": "Memphis philumena",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/32b663acc-579d-4983-9870-b6e9d9edbd36",
+   "antennae": [
+    18.9,
+    14.2
+   ],
+   "tail": 0.629,
+   "hue": 67,
+   "chroma": 30.6,
+   "light": 31.6
+  },
+  {
+   "id": "USNMENT00804782",
+   "name": "Memphis praxias",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/315c3998b-50b4-49fd-bff5-096a497d332f",
+   "antennae": [
+    17.0,
+    19.9
+   ],
+   "tail": 0.483,
+   "hue": 65,
+   "chroma": 8.6,
+   "light": 29.8
+  },
+  {
+   "id": "USNMENT00804837",
+   "name": "Memphis catinka",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/37295744a-5103-4c67-8e54-66fb88b1471a",
+   "antennae": [
+    46.2,
+    46.6
+   ],
+   "tail": 0.027,
+   "hue": 63,
+   "chroma": 15.1,
+   "light": 43.9
+  },
+  {
+   "id": "USNMENT00669313",
+   "name": "Ornithoptera aesacus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3e3f51f5e-3fee-49b2-83fb-10589c1e582f",
+   "antennae": [
+    39.0,
+    38.1
+   ],
+   "tail": 0.781,
+   "hue": 95,
+   "chroma": 7.2,
+   "light": 22.7
+  },
+  {
+   "id": "USNMENT00669044",
+   "name": "Ornithoptera chimaera",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/36bf5b1af-3612-4f39-8dd8-37772649c7ff",
+   "antennae": [
+    36.7,
+    34.2
+   ],
+   "tail": 0.756,
+   "hue": 75,
+   "chroma": 14.8,
+   "light": 24.4
+  },
+  {
+   "id": "USNMENT00669073",
+   "name": "Ornithoptera croesus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/315f9c334-ea27-4437-b432-d25a07ba4713",
+   "antennae": [
+    40.2,
+    38.9
+   ],
+   "tail": 0.702,
+   "hue": 79,
+   "chroma": 37.5,
+   "light": 37.6
+  },
+  {
+   "id": "USNMENT00669005",
+   "name": "Ornithoptera meridionalis",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3317223b3-43d9-429b-bf8e-7a92c1be82ca",
+   "antennae": [
+    33.8,
+    34.5
+   ],
+   "tail": 0.651,
+   "hue": 73,
+   "chroma": 21.4,
+   "light": 44.2
+  },
+  {
+   "id": "USNMENT00669236",
+   "name": "Ornithoptera priamus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3bae501bd-7097-4398-802e-c7d1c258abb3",
+   "antennae": [
+    50.8,
+    49.1
+   ],
+   "tail": 0.728,
+   "hue": 131,
+   "chroma": 23.3,
+   "light": 24.3
+  },
+  {
+   "id": "USNMENT00669309",
+   "name": "Ornithoptera richmondia",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3c114de7b-5ec2-4b71-b5e8-16b248c1d2c3",
+   "antennae": [
+    33.6,
+    34.1
+   ],
+   "tail": 0.731,
+   "hue": 121,
+   "chroma": 19.6,
+   "light": 22.6
+  },
+  {
+   "id": "USNMENT00669039",
+   "name": "Ornithoptera tithonus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/33bb27fb1-0dcc-4ff3-b8b9-738a88261f2e",
+   "antennae": [
+    26.8,
+    30.9
+   ],
+   "tail": 0.676,
+   "hue": 75,
+   "chroma": 15.4,
+   "light": 28.4
+  },
+  {
+   "id": "USNMENT00669720",
+   "name": "Pachliopta hector",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3a3f9c79d-36e3-4fd2-a301-f72b53ffad54",
+   "antennae": [
+    27.7,
+    26.3
+   ],
+   "tail": 0.656,
+   "hue": 59,
+   "chroma": 12.0,
+   "light": 17.2
+  },
+  {
+   "id": "USNMENT00669764",
+   "name": "Pachliopta jophon",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3d8097a92-25e8-4df7-8374-a958d0a3768a",
+   "antennae": [
+    23.7,
+    29.6
+   ],
+   "tail": 0.542,
+   "hue": 65,
+   "chroma": 8.1,
+   "light": 27.3
+  },
+  {
+   "id": "USNMENT00669775",
+   "name": "Pachliopta liris",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/322faab47-9c61-49e5-9684-fc8b8a5d5860",
+   "antennae": [
+    29.0,
+    25.1
+   ],
+   "tail": 0.561,
+   "hue": 70,
+   "chroma": 19.2,
+   "light": 39.2
+  },
+  {
+   "id": "USNMENT00672115",
+   "name": "Pachliopta phlegon",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3403a9ad4-0625-4586-aeff-ef8d9bc828d5",
+   "antennae": [
+    49.3,
+    48.3
+   ],
+   "tail": 0.379,
+   "hue": 69,
+   "chroma": 6.8,
+   "light": 24.8
+  },
+  {
+   "id": "USNMENT00804697",
+   "name": "Palla decius",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3ecb4399c-1f57-42b6-9ad8-95f450b59d3e",
+   "antennae": [
+    39.3,
+    37.3
+   ],
+   "tail": 0.695,
+   "hue": 59,
+   "chroma": 17.2,
+   "light": 25.8
+  },
+  {
+   "id": "USNMENT00781684",
+   "name": "Pareronia anais",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/39446ee74-d7e0-4c88-ab7c-fc788f039479",
+   "antennae": [
+    27.8,
+    25.5
+   ],
+   "tail": 0.424,
+   "hue": 77,
+   "chroma": 6.6,
+   "light": 48.2
+  },
+  {
+   "id": "USNMENT00672510",
+   "name": "Parides agavus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3e5ffe48d-0c93-43f2-bdd8-4fde8143798d",
+   "antennae": [
+    43.5,
+    43.5
+   ],
+   "tail": 0.577,
+   "hue": 43,
+   "chroma": 8.9,
+   "light": 18.3
+  },
+  {
+   "id": "USNMENT00672740",
+   "name": "Parides ascanius",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3063c1ab7-e87a-4b29-9bdb-02059881e09b",
+   "antennae": [
+    35.8,
+    36.3
+   ],
+   "tail": 0.772,
+   "hue": 49,
+   "chroma": 16.6,
+   "light": 33.2
+  },
+  {
+   "id": "USNMENT00672569",
+   "name": "Parides chabrias",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/33c44b59a-b69b-46f3-bf60-8fdab874cb22",
+   "antennae": [
+    48.5,
+    48.6
+   ],
+   "tail": 0.681,
+   "hue": 72,
+   "chroma": 9.2,
+   "light": 23.1
+  },
+  {
+   "id": "USNMENT00673334",
+   "name": "Parides childrenae",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3e1b83c4b-bfe6-4e12-880f-807845f43144",
+   "antennae": [
+    40.1,
+    39.1
+   ],
+   "tail": 0.763,
+   "hue": 52,
+   "chroma": 18.7,
+   "light": 24.0
+  },
+  {
+   "id": "USNMENT00674036",
+   "name": "Parides erithalion",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3ce48ffd1-2ae0-41a8-9c26-154976252589",
+   "antennae": [
+    41.1,
+    40.3
+   ],
+   "tail": 0.138,
+   "hue": 53,
+   "chroma": 20.5,
+   "light": 24.6
+  },
+  {
+   "id": "USNMENT00672543",
+   "name": "Parides gundlachianus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3a3dd19d0-150a-4251-8eaf-70255e93f08b",
+   "antennae": [
+    36.7,
+    37.0
+   ],
+   "tail": 0.617,
+   "hue": 55,
+   "chroma": 20.5,
+   "light": 24.7
+  },
+  {
+   "id": "USNMENT00673569",
+   "name": "Parides iphidamas",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/332628f0f-fc1a-4fb0-b4cc-13eb27517ec7",
+   "antennae": [
+    29.2,
+    28.2
+   ],
+   "tail": 0.799,
+   "hue": 53,
+   "chroma": 22.4,
+   "light": 24.6
+  },
+  {
+   "id": "USNMENT00672704",
+   "name": "Parides montezuma",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3eb2b8b5d-48d3-4f6c-98ed-648cf6cd7cb1",
+   "antennae": [
+    40.3,
+    38.7
+   ],
+   "tail": -0.094,
+   "hue": 39,
+   "chroma": 11.3,
+   "light": 16.6
+  },
+  {
+   "id": "USNMENT00672764",
+   "name": "Parides orellana",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/38d066996-e6a8-4b9c-8105-b0a58e160154",
+   "antennae": [
+    37.9,
+    36.6
+   ],
+   "tail": 0.797,
+   "hue": 39,
+   "chroma": 14.5,
+   "light": 22.7
+  },
+  {
+   "id": "USNMENT00673540",
+   "name": "Parides phosphorus",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/318eacc0a-adfe-4110-a624-ea0929e68e5e",
+   "antennae": [
+    38.6,
+    38.5
+   ],
+   "tail": 0.82,
+   "hue": 62,
+   "chroma": 12.2,
+   "light": 19.7
+  },
+  {
+   "id": "USNMENT00672756",
+   "name": "Parides tros",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/38f230fb3-f498-421a-8262-1b8ab70290e3",
+   "antennae": [
+    44.8,
+    44.5
+   ],
+   "tail": 0.783,
+   "hue": 41,
+   "chroma": 10.8,
+   "light": 14.4
+  },
+  {
+   "id": "USNMENT00781495",
+   "name": "Patia cordillera",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3181cc86f-5786-4796-962b-552de08b7689",
+   "antennae": [
+    59.7,
+    59.4
+   ],
+   "tail": 0.783,
+   "hue": 63,
+   "chroma": 22.5,
+   "light": 47.2
+  },
+  {
+   "id": "USNMENT00804284",
+   "name": "Pereute callinira",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/339eac472-c87c-4d52-8d3d-b9bd5d106a31",
+   "antennae": [
+    43.5,
+    41.9
+   ],
+   "tail": 0.672,
+   "hue": 44,
+   "chroma": 19.2,
+   "light": 25.9
+  },
+  {
+   "id": "USNMENT00804291",
+   "name": "Pereute swainsoni",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3ea1cf058-ac41-484a-bd08-89c62e6afa1e",
+   "antennae": [
+    52.6,
+    51.3
+   ],
+   "tail": 0.547,
+   "hue": 50,
+   "chroma": 14.6,
+   "light": 31.2
+  },
+  {
+   "id": "USNMENT00781247",
+   "name": "Phoebis argante",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3da0301ee-c726-4baa-b81b-a97c1c085b1b",
+   "antennae": [
+    34.1,
+    33.9
+   ],
+   "tail": 0.817,
+   "hue": 85,
+   "chroma": 78.0,
+   "light": 80.4
+  },
+  {
+   "id": "USNMENT00781249",
+   "name": "Phoebis avellanada",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/37bae69bc-7381-4ec0-95e1-db2957fe82cf",
+   "antennae": [
+    25.9,
+    27.6
+   ],
+   "tail": 0.754,
+   "hue": 72,
+   "chroma": 70.2,
+   "light": 70.6
+  },
+  {
+   "id": "USNMENT00781575",
+   "name": "Pinacopteryx eriphia",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3d7b33680-1297-42f1-8f02-a98db91e76ca",
+   "antennae": [
+    46.2,
+    44.8
+   ],
+   "tail": 0.688,
+   "hue": 82,
+   "chroma": 22.8,
+   "light": 41.2
+  },
+  {
+   "id": "USNMENT00804749",
+   "name": "Polygrapha cyanea",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3a0dac822-4abf-48e1-bd3a-5fc4ffb22363",
+   "antennae": [
+    24.1,
+    19.1
+   ],
+   "tail": 0.679,
+   "hue": 72,
+   "chroma": 31.8,
+   "light": 33.0
+  },
+  {
+   "id": "USNMENT00804751",
+   "name": "Polygrapha tyrianthina",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3eed792f7-8c8d-4e2c-acad-9c9f5af1deb2",
+   "antennae": [
+    21.3,
+    19.8
+   ],
+   "tail": 0.669,
+   "hue": 20,
+   "chroma": 19.0,
+   "light": 15.8
+  },
+  {
+   "id": "USNMENT00804531",
+   "name": "Polyura eudamippus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/356426120-fb1b-4648-879b-14d5d018ec68",
+   "antennae": [
+    20.4,
+    21.5
+   ],
+   "tail": 0.656,
+   "hue": 76,
+   "chroma": 17.6,
+   "light": 60.3
+  },
+  {
+   "id": "USNMENT00804538",
+   "name": "Polyura narcaeus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/377f56d81-43c5-43ae-af91-6608184a9429",
+   "antennae": [
+    32.3,
+    29.9
+   ],
+   "tail": 0.656,
+   "hue": 73,
+   "chroma": 18.7,
+   "light": 60.9
+  },
+  {
+   "id": "USNMENT00804542",
+   "name": "Polyura schreiber",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3707cdf1a-3a4d-4444-a977-e84dac1b184b",
+   "antennae": [
+    24.7,
+    22.4
+   ],
+   "tail": 0.597,
+   "hue": 64,
+   "chroma": 14.9,
+   "light": 32.4
+  },
+  {
+   "id": "USNMENT00804876",
+   "name": "Prepona deiphile",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/310c0b2e8-0601-4982-bea9-e123bcdb513b",
+   "antennae": [
+    35.2,
+    31.6
+   ],
+   "tail": 0.64,
+   "hue": 321,
+   "chroma": 23.2,
+   "light": 16.5
+  },
+  {
+   "id": "USNMENT00804721",
+   "name": "Prepona dexamenus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/377c13f97-b09f-494a-ae26-c87e8326d5bc",
+   "antennae": [
+    34.9,
+    34.9
+   ],
+   "tail": 0.665,
+   "hue": 72,
+   "chroma": 23.3,
+   "light": 30.9
+  },
+  {
+   "id": "USNMENT00804727",
+   "name": "Prepona praeneste",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/311b57fb6-a272-496e-90e7-7fbea3de176a",
+   "antennae": [
+    34.0,
+    30.5
+   ],
+   "tail": 0.611,
+   "hue": 29,
+   "chroma": 34.1,
+   "light": 30.4
+  },
+  {
+   "id": "USNMENT00781968",
+   "name": "Prioneris hypsipyle",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3bc4e3f7f-3c47-4bb5-9484-2008a03ee46e",
+   "antennae": [
+    36.6,
+    36.4
+   ],
+   "tail": 0.745,
+   "hue": 63,
+   "chroma": 8.9,
+   "light": 60.8
+  },
+  {
+   "id": "USNMENT00781971",
+   "name": "Prioneris sita",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/342d50f38-0f46-451a-80ab-acfddf744a8e",
+   "antennae": [
+    30.7,
+    28.4
+   ],
+   "tail": 0.786,
+   "hue": 61,
+   "chroma": 5.7,
+   "light": 70.5
+  },
+  {
+   "id": "USNMENT00804730",
+   "name": "Prothoe franck",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/378233462-1de8-4fef-ae9d-3dc5cc4c6066",
+   "antennae": [
+    27.1,
+    20.1
+   ],
+   "tail": 0.538,
+   "hue": 64,
+   "chroma": 21.7,
+   "light": 43.8
+  },
+  {
+   "id": "USNMENT00781697",
+   "name": "Saletara cycinna",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/35e625f99-5baa-4a3f-b275-9cd72d918db6",
+   "antennae": [
+    37.4,
+    36.7
+   ],
+   "tail": 0.849,
+   "hue": 62,
+   "chroma": 5.3,
+   "light": 56.3
+  },
+  {
+   "id": "USNMENT00804744",
+   "name": "Siderone syntyche",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/3a25ad9fb-9dfd-4786-9d06-c2bd691540b8",
+   "antennae": [
+    36.5,
+    34.9
+   ],
+   "tail": 0.019,
+   "hue": 47,
+   "chroma": 19.6,
+   "light": 17.7
+  },
+  {
+   "id": "USNMENT00669316",
+   "name": "Trogonoptera brookiana",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/366e90c31-df91-4c0f-bfbe-f1e9cec5f3d6",
+   "antennae": [
+    36.0,
+    38.0
+   ],
+   "tail": 0.615,
+   "hue": 79,
+   "chroma": 17.3,
+   "light": 25.0
+  },
+  {
+   "id": "USNMENT00669670",
+   "name": "Troides aeacus",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/3cd7e1e2a-7415-49a8-a51d-d7b214a25b2d",
+   "antennae": [
+    38.7,
+    37.6
+   ],
+   "tail": 0.638,
+   "hue": 83,
+   "chroma": 20.8,
+   "light": 41.5
+  },
+  {
+   "id": "USNMENT00669427",
+   "name": "Troides darsius",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/391185950-3a41-441f-b36d-21fa5aad1072",
+   "antennae": [
+    38.3,
+    35.8
+   ],
+   "tail": 0.69,
+   "hue": 90,
+   "chroma": 16.7,
+   "light": 18.8
+  },
+  {
+   "id": "USNMENT00804737",
+   "name": "Zaretis itys",
+   "sex": "F",
+   "record": "http://n2t.net/ark:/65665/34b9440fd-0bd1-4ede-b816-de29aa8f15a8",
+   "antennae": [
+    16.5,
+    14.2
+   ],
+   "tail": 0.619,
+   "hue": 77,
+   "chroma": 57.5,
+   "light": 68.6
+  },
+  {
+   "id": "USNMENT00781410",
+   "name": "Zerene cesonia",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/37981e18b-bdc2-4154-8806-6d73c8e3d4b8",
+   "antennae": [
+    21.9,
+    21.1
+   ],
+   "tail": 0.649,
+   "hue": 95,
+   "chroma": 47.4,
+   "light": 64.4
+  },
+  {
+   "id": "USNMENT00781412",
+   "name": "Zerene eurydice",
+   "sex": "M",
+   "record": "http://n2t.net/ark:/65665/38401d1d4-495f-4ae4-bef0-a785f6cf5b38",
+   "antennae": [
+    40.5,
+    41.6
+   ],
+   "tail": 0.851,
+   "hue": 86,
+   "chroma": 51.1,
+   "light": 59.5
+  }
+ ]
+}

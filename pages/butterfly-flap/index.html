@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#e2e0da" />
+  <title>Butterfly Flap</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body data-booting="true">
+  <main id="surface" role="slider" tabindex="0" aria-label="나비의 기울기" aria-describedby="hint" aria-orientation="vertical" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Home Space Enter">
+    <canvas id="view" aria-hidden="true"></canvas>
+    <p id="hint"><span class="mouse">스크롤하거나 드래그해서 돌려 보세요 · 클릭하면 한 마리에 멈춰요</span><span class="touch">밀어서 돌려 보세요 · 누르면 한 마리에 멈춰요</span></p>
+    <output id="species" aria-hidden="true"></output>
+  </main>
+  <section id="loading" aria-label="표본 준비">
+    <progress id="progress" max="100" value="0" aria-label="첫 화면 표본 다운로드"></progress>
+    <p id="error" role="alert" hidden>불러오지 못했어요. <button id="retry" type="button">다시 시도</button></p>
+  </section>
+  <p id="status" class="sr-only" role="status"></p>
+  <script type="module" src="./script.ts"></script>
+  <script type="module" src="/common/touch-pointer.ts"></script>
+</body>
+</html>

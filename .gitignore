@@ -37,3 +37,6 @@ kits/
 
 # Local Runway Walk source, model and cutout cache
 /.cache/runway-walk/
+
+# Local Butterfly Flap photographs and cutouts
+/.cache/butterfly-flap/

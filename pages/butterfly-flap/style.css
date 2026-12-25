@@ -1,0 +1,119 @@
+:root {
+  font-family: Arial, "Apple SD Gothic Neo", sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  color: #53594f;
+  background: #e2e0da;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+#surface {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#surface[data-dragging="true"] { cursor: grabbing; }
+
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#species, #hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+#species {
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px));
+  font-style: italic;
+  letter-spacing: .01em;
+}
+
+#hint {
+  bottom: max(52px, calc(env(safe-area-inset-bottom) + 40px));
+  opacity: .8;
+  transition: opacity .4s;
+}
+
+#surface[data-turned="true"] #hint { opacity: 0; }
+#hint .touch { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  #hint .mouse { display: none; }
+  #hint .touch { display: inline; }
+}
+
+#surface:focus-visible #species {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+body[data-booting="true"] #surface { visibility: hidden; }
+body[data-booting="false"] #loading { display: none; }
+
+#loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+
+#progress {
+  display: block;
+  width: min(220px, calc(100vw - 64px));
+  height: 2px;
+  appearance: none;
+  border: 0;
+  background: #53594f20;
+}
+
+#progress::-webkit-progress-bar { background: #53594f20; }
+#progress::-webkit-progress-value { background: #53594f; }
+#progress::-moz-progress-bar { background: #53594f; }
+
+#error { font-size: 12px; }
+
+#retry {
+  margin-left: 6px;
+  padding: 6px 12px;
+  border: 1px solid #53594f55;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
