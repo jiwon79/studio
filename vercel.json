@@ -25,16 +25,6 @@
       "has": [{ "type": "host", "value": "brand.jiiwon.com" }],
       "destination": "https://studio.jiiwon.com/:path*",
       "permanent": true
-    },
-    {
-      "source": "/pixar-rapunzel/",
-      "destination": "/rapunzel/",
-      "permanent": true
-    },
-    {
-      "source": "/pages/pixar-rapunzel/",
-      "destination": "/rapunzel/",
-      "permanent": true
     }
   ],
   "rewrites": [
