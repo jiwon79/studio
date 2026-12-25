@@ -1,6 +1,6 @@
 # Silent Letters font
 
-Geist Regular with a faded copy of every letter and 1,075 spelling rules (OpenType
+Geist Regular with a faded copy of every letter and 1,081 spelling rules (OpenType
 contextual substitutions) that choose which copy is drawn. No model and no script:
 the fading happens while the browser shapes the text.
 
