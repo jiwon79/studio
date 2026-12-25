@@ -176,7 +176,6 @@ export class WindowLemonsRenderer {
     uLightTextureSize: vector2(),
     uHistoryLimit: uniform(0),
     uReuseHistory: uniform(0),
-    uReflectionMode: uniform(0),
   };
   private readonly filterUniforms = {
     uLight: texture(),
@@ -287,6 +286,8 @@ export class WindowLemonsRenderer {
   private frame = 0;
   private stillFrames = 0;
   private lightHistory = 0;
+  /** 흐림 없이 표본을 쌓는 동안 true. 이때는 마지막 간접광을 덮어쓰지 않아서 다시 움직일 때 이어 쓸 수 있다. */
+  private keepingLight = false;
   private outputHistory = 0;
   private exposureRate = 1;
   private lightChanged = true;
@@ -461,19 +462,23 @@ export class WindowLemonsRenderer {
     }
   }
 
+  /** 마지막으로 남긴 간접광이 어느 카메라에서 나온 것인지 기억한다. */
   private keepPreviousCamera() {
     const { camera, lightUniforms: previous } = this;
-    previous.uPrevPosition.value.copy(camera.uCameraPosition.value);
-    previous.uPrevRight.value.copy(camera.uCameraRight.value);
-    previous.uPrevUp.value.copy(camera.uCameraUp.value);
-    previous.uPrevForward.value.copy(camera.uCameraForward.value);
-    previous.uPrevTanHalfFov.value.copy(camera.uTanHalfFov.value);
-    previous.uPrevLensOffset.value.copy(camera.uLensOffset.value);
-    previous.uPrevJitter.value.copy(camera.uJitter.value);
-    previous.uPrevFocusDistance.value = camera.uFocusDistance.value;
-    previous.uPrevDepthOrigin.value = this.light.uDepthOrigin.value;
-    previous.uPrevResolution.value.copy(this.previousResolution);
-    previous.uPrevLightResolution.value.set(half(this.previousResolution.x), half(this.previousResolution.y));
+    if (!this.keepingLight) {
+      previous.uPrevPosition.value.copy(camera.uCameraPosition.value);
+      previous.uPrevRight.value.copy(camera.uCameraRight.value);
+      previous.uPrevUp.value.copy(camera.uCameraUp.value);
+      previous.uPrevForward.value.copy(camera.uCameraForward.value);
+      previous.uPrevTanHalfFov.value.copy(camera.uTanHalfFov.value);
+      previous.uPrevLensOffset.value.copy(camera.uLensOffset.value);
+      previous.uPrevJitter.value.copy(camera.uJitter.value);
+      previous.uPrevFocusDistance.value = camera.uFocusDistance.value;
+      previous.uPrevDepthOrigin.value = this.light.uDepthOrigin.value;
+      previous.uPrevResolution.value.copy(this.previousResolution);
+      previous.uPrevLightResolution.value.set(half(this.previousResolution.x), half(this.previousResolution.y));
+      previous.uPrevSampleOffset.value.copy(previous.uSampleOffset.value);
+    }
     this.previousResolution.set(this.width, this.height);
   }
 
@@ -632,20 +637,18 @@ export class WindowLemonsRenderer {
     const { lightUniforms, filterUniforms, compositeUniforms, frame } = this;
     const unfiltered = this.stillFrames > FILTERED_FRAMES;
     const [previous, next] = internal.light;
-    if (unfiltered) this.lightHistory = 0;
     lightUniforms.uHistoryLight.value = previous.textures[0];
     lightUniforms.uHistoryGeometry.value = previous.textures[1];
     lightUniforms.uHistoryReflection.value = previous.textures[2];
-    lightUniforms.uHistoryLimit.value = this.lightHistory;
-    lightUniforms.uPrevSampleOffset.value.copy(lightUniforms.uSampleOffset.value);
+    lightUniforms.uHistoryLimit.value = unfiltered ? 0 : this.lightHistory;
     lightUniforms.uSampleOffset.value.set(sharp ? 0 : frame & 1, sharp ? 0 : (frame >> 1) & 1);
     lightUniforms.uReuseHistory.value = this.moving ? 1 : 0;
-    lightUniforms.uReflectionMode.value = sharp ? 2 : 1;
     this.run(this.lightPass, next);
-    internal.light = [next, previous];
-    this.lightHistory = Math.min(this.lightHistory + 1, 40);
+    this.keepingLight = unfiltered;
 
     if (!unfiltered) {
+      internal.light = [next, previous];
+      this.lightHistory = Math.min(this.lightHistory + 1, 40);
       filterUniforms.uLight.value = next.textures[0];
       filterUniforms.uLightGeometry.value = next.textures[1];
       filterUniforms.uFrame.value = frame % 64;

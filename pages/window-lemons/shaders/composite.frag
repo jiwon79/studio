@@ -65,7 +65,7 @@ void main() {
       F = met ? 1.0 : f0 > 0.0 ? f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * (1.0 - r) * (1.0 - r * 0.3) : 0.0;
     bool lf = id == 4 || id == 5,
       ez = !met && !lf && r > 0.25,
-      low = F > 0.004 && !lf && (ez || uStill < 0.5);
+      low = F > 0.004 && !lf;
     vec4 Q = vec4(0);
     if (!met || low) {
       vec2 u = (gl_FragCoord.xy - 0.5 - uSampleOffset) * 0.5;
@@ -146,23 +146,14 @@ void main() {
         L += uSunColor * k * v;
       }
     }
-    float pr = id == 11 && !ez ? mix(1.0, 0.4, uStill) : 1.0;
-    if (F > 0.004 && (pr >= 1.0 || random() < pr)) {
-      F /= pr;
-      float al = r * r,
-        js = ez ? 0.0 : uStill;
-      vec2 u = random2();
-      float c = sqrt((1.0 - u.x) / (1.0 + (al * al - 1.0) * u.x)),
-        s = sqrt(max(0.0, 1.0 - c * c)) * js,
-        a = u.y * 2.0 * PI;
-      vec3 T = normalize(abs(n.y) < 0.9 ? cross(n, vec3(0, 1, 0)) : cross(n, vec3(1, 0, 0))),
-        d = reflect(rd, normalize(n * mix(1.0, c, js) + (T * cos(a) + cross(n, T) * sin(a)) * s)),
+    if (F > 0.004) {
+      vec3 d = reflect(rd, n),
         q;
       if (dot(d, gn) < 0.0) d = reflect(d, gn);
-      if (ez) q = Q.w > 0.002 ? Q.xyz / Q.w : roomLight(d);
-      else if (lf || low || !traceBounce(p, d, q)) {
+      if (met || ez) q = Q.w > 0.002 ? Q.xyz / Q.w : roomLight(d);
+      else {
         q = roomLight(d);
-        float w = windowSunlight(p, d, js > 0.0 ? 0.02 : al * 1.1);
+        float w = windowSunlight(p, d, r * r * 2.2);
         if (w > 0.0) q = mix(q, skyLight(p.y + d.y * (WINDOW_MIN.x - p.x) / d.x), w);
         if (low) q = q * (1.0 - Q.w) + Q.xyz;
       }
