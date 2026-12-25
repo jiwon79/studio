@@ -152,6 +152,8 @@ export class WindowLemonsRenderer {
     uPatchReady: uniform(0),
     uTextureSharpness: uniform(0.8),
     uHitTolerance: uniform(0.00013),
+    /** 물체 번호의 소수부에 레몬 구멍의 그늘 대신 광선의 걸음 수를 담는다 */
+    uStepView: uniform(0),
     uPolygons: uniform(0),
   };
   private readonly lightUniforms = {
@@ -608,6 +610,7 @@ export class WindowLemonsRenderer {
   private drawGeometry(internal: InternalTargets) {
     const { renderer, geometryUniforms, light } = this;
     const { polygons } = this.options;
+    geometryUniforms.uStepView.value = this.options.view === 'steps' ? 1 : 0;
     geometryUniforms.uHitTolerance.value = this.moving ? 0.0003 : 0.00013;
     geometryUniforms.uTextureSharpness.value = this.moving ? Math.max(0.72, this.scale) : Math.max(0.5, this.scale * 0.9);
 

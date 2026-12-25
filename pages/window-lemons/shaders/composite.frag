@@ -111,14 +111,16 @@ void main() {
     float nl = dot(n, uSunDirection);
     if (uSunColor.x > 0.0 && (nl > 0.0 || tr > 0.0 || id == 2) && (nl < 0.0 || dot(gn, uSunDirection) > 0.0)) {
       vec3 q = id == 4 || id == 5 ? p + uSunDirection * 0.012 : p;
-      float v = 0.0,
-        nd = max(nl, 0.0);
+      float v = 0.0;
+      vec3 nd = vec3(max(nl, 0.0)),
+        V = vec3(1);
       bool mp = id > 9 && bakedSunlight(id, p, v);
       if (!mp) v = windowSunlight(q, uSunDirection, uSunRadius);
       if (id == 2) {
         vec3 ng = volumeNormal(p);
-        float w = max(dot(ng, uSunDirection) + 0.32, 0.0) / 1.32;
-        nd = w * w * mix(1.0, clamp(0.5 + nl / max(dot(ng, uSunDirection), 0.25) * 0.5, 0.55, 1.35), 0.85);
+        const vec3 W = vec3(0.37, 0.28, 0.17);
+        nd = max((mix(vec3(nl), vec3(dot(ng, uSunDirection)), vec3(0.5, 0.4, 0.22)) + W) / (1.0 + W), 0.0);
+        nd *= nd;
         q += ng * 0.013;
       }
       if (!mp && v > 0.0) v *= softShadow(q, uSunDirection);
@@ -132,6 +134,11 @@ void main() {
             : fract(52.9829 * fract(dot(gl_FragCoord.xy + float(uFrame % 64) * 5.588, vec2(0.06711, 0.00584)))) * 6.283
         );
       if (v > 0.0) {
+        float ms = 1.0;
+        if (id == 2) {
+          ms = fract(g.w) / 0.98;
+          V = vec3(pow(v, -0.25), 1, pow(v, 0.2)) * pow(vec3(ms), vec3(0.62, 0.85, 1.25));
+        }
         vec3 k = met ? vec3(0) : A / PI * (1.0 - F) * nd;
         if (tr > 0.0) k += A * vec3(1.5, 1.7, 0.6) / PI * tr * max(-nl, 0.0);
         if (nl > 0.0 && f0 + float(met) > 0.0) {
@@ -142,8 +149,13 @@ void main() {
             D = al * al / (PI * q2 * q2),
             fh = met ? 1.0 : f0 + (1.0 - f0) * pow(1.0 - max(dot(h, uSunDirection), 0.0), 5.0);
           k += (met ? A : vec3(1)) * min(D * fh / (4.0 * max(nv, 0.15)), 25.0);
+          if (id == 2) {
+            q2 = nh * nh * (0.0016 - 1.0) + 1.0;
+            k = k * V + vec3(ms * ms * 0.3 * min(0.0016 / (PI * q2 * q2) * fh / (4.0 * max(nv, 0.15)), 25.0));
+            V = vec3(1);
+          }
         }
-        L += uSunColor * k * v;
+        L += uSunColor * k * v * V;
       }
     }
     if (F > 0.004) {

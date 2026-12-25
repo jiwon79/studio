@@ -7,7 +7,9 @@ uniform sampler2D uShellDepth, uPatchTexture;
 uniform vec4 uPatchRect;
 uniform int uPatchReady;
 uniform float uTextureSharpness;
-float footprint = 1.0;
+float footprint = 1.0,
+  peelShade = 1.0;
+uniform int uStepView;
 vec4 microDetail(vec2 u, float k) {
   u *= 2.5 * k;
   vec4 d = textureLod(uDetailTexture, u, log2(max(footprint * 2560.0 * k * uTextureSharpness, 0.01)));
@@ -103,12 +105,97 @@ Material materialAt(int id, vec3 p, inout vec3 n) {
     }
   } else if (id == 2) {
     // 레몬
-    m.a = mix(vec3(0.95, 0.57, 0.03), vec3(0.96, 0.67, 0.06), noise(p * 13.0));
-    m.a = mix(m.a, vec3(0.75, 0.62, 0.08), 0.2 * smoothstep(0.6, 0.9, noise(p * 6.0 + 5.0)));
-    m.r = 0.36;
+    int K = nearbyObjects(p) & 31,
+      li = 0;
+    if (K == 0) K = 31;
+    float bl = 1e9,
+      pit = peelPit;
+    vec3 q = vec3(0);
+    for (int i = 0; i < 5; i++)
+      if (((K >> i) & 1) == 1) {
+        vec3 w = toLemonSpace(p, i);
+        float l = length(w * vec3(8.9, 12.0, 12.3));
+        if (l < bl) {
+          bl = l;
+          li = i;
+          q = w;
+        }
+      }
+    float sd = LEMON_YAW[li] * 7.0;
+    m.a = mix(vec3(0.945, 0.575, 0.03), vec3(0.95, 0.68, 0.065), noise(q * 13.0 + sd));
+    m.a = mix(m.a, vec3(0.76, 0.63, 0.085), 0.22 * smoothstep(0.6, 0.9, noise(q * 6.0 + sd + 5.0)));
+    m.r = 0.35;
     m.f = 0.045;
-    m.a *= 1.0 - 0.1 * peelPit;
-    m.r += 0.06 * peelPit;
+    // 양 끝에 남은 초록빛, 기름샘이 비치는 구멍
+    m.a = mix(
+      m.a,
+      vec3(0.5, 0.55, 0.07),
+      smoothstep(0.066, 0.12, abs(q.x)) * (0.06 + 0.42 * noise(q * 24.0 + sd)) * (q.x < 0.0 ? 1.0 : 0.6)
+    );
+    m.a *= mix(vec3(1), vec3(0.84, 0.79, 0.45), pit * 0.6);
+    m.r += 0.12 * pit;
+    // 가지에 쓸린 자국과 갈색 반점
+    {
+      float l = abs(noise(q * vec3(26, 44, 44) + sd + 0.5 * noise(q * 70.0)) - 0.5),
+        k =
+          smoothstep(0.024, 0.004, l) *
+          smoothstep(0.56, 0.68, noise(q * 11.0 + sd * 3.0)) *
+          (0.6 + 0.4 * noise(q * 300.0));
+      m.a = mix(m.a, vec3(0.52, 0.35, 0.13), k * 0.6);
+      m.r += 0.25 * k;
+      vec3 u = q * 90.0 + sd,
+        c = floor(u),
+        h = hash33(c);
+      float R = 0.07 + 0.1 * h.z,
+        d = length(u - c - 0.5 - (h - 0.5) * 0.6) + 0.05 * (noise(q * 700.0) - 0.5);
+      m.a = mix(m.a, vec3(0.34, 0.2, 0.06), h.y > 0.5 ? (1.0 - smoothstep(R * 0.55, R, d)) * (0.35 + 0.5 * h.x) : 0.0);
+    }
+    // 꼭지가 떨어진 자리
+    if (q.x < -0.1) {
+      float th = atan(q.z, q.y),
+        d = length(q.yz) / 0.0105 + 0.1 * sin(th * 5.0 + 1.0) + 0.22 * (noise(q * 420.0) - 0.5),
+        w = 1.0 - smoothstep(0.85, 1.1, d);
+      m.a =
+        mix(m.a, mix(vec3(0.15, 0.1, 0.045), vec3(0.36, 0.33, 0.14), noise(q * 380.0 + 4.0)), w * 0.92) *
+        (1.0 - 0.4 * exp(-(d - 1.2) * (d - 1.2) * 30.0));
+      m.r = mix(m.r, 0.85, w);
+    }
+    if (mz > 0.0) {
+      // 큰 구멍 사이의 잔구멍: 기울기를 함께 구해 노멀만 바꾼다
+      vec3 u = q * 470.0 + sd,
+        c = floor(u - 0.5),
+        G = vec3(0);
+      float v = 0.0;
+      for (int i = 0; i < 8; i++) {
+        vec3 k = c + vec3(i & 1, (i >> 1) & 1, i >> 2),
+          h = hash33(k + 7.0),
+          d = u - k - 0.5 - (h - 0.5) * 0.8;
+        float e = 0.04 + 0.2 * h.z,
+          t = max(1.0 - dot(d, d) / e, 0.0),
+          w = 0.3 + 0.7 * h.x;
+        v += t * t * w;
+        G += d * (t * w / e);
+      }
+      vec4 cs = LEMON_ROTATION[li];
+      G.xy = vec2(cs.z * G.x - cs.w * G.y, cs.w * G.x + cs.z * G.y);
+      G.xz = vec2(cs.x * G.x - cs.y * G.z, cs.y * G.x + cs.x * G.z);
+      G -= n * dot(n, G);
+      n = normalize(n - G * 0.11 * mz);
+      m.a *= mix(vec3(1), vec3(0.88, 0.8, 0.52), min(v, 1.0) * 0.5 * mz);
+    }
+    // 구멍의 그늘: 해 쪽으로 몇 걸음 나가며 울퉁불퉁한 껍질에 가리는지 본다
+    float sf = smoothstep(0.0017, 0.0006, footprint);
+    if (sf > 0.0 && uSunColor.x > 0.0 && uPolygons == 0) {
+      vec3 o = p + n * 0.00008;
+      float l = max(dot(volumeNormal(p), uSunDirection), 0.0),
+        S = 1.0,
+        s = 0.0006;
+      for (int i = 0; i < 4; i++) {
+        S = min(S, 0.85 + (lemon(o + uSunDirection * s, li) * 1.25 - s * l * 0.9) / (s * 0.6));
+        s *= 1.75;
+      }
+      peelShade = mix(1.0, smoothstep(0.0, 1.0, S), sf * smoothstep(-0.1, 0.15, l));
+    }
     if (mz > 0.0) {
       vec3 b = abs(n);
       bool Y = b.y > max(b.x, b.z),
@@ -116,7 +203,7 @@ Material materialAt(int id, vec3 p, inout vec3 n) {
       vec2 u = Y ? p.xz : X ? p.zy : p.xy;
       vec4 d = microDetail(u, 3.0),
         e = microDetail(u.yx, 9.0);
-      vec2 g = (d.xy + 0.7 * e.yx) * 0.2 * mz;
+      vec2 g = (d.xy + 0.7 * e.yx) * 0.26 * mz;
       n = normalize(n - (Y ? vec3(g.x, 0, g.y) : X ? vec3(0, g.y, g.x) : vec3(g, 0)));
       m.a *= 1.0 + mz * 0.22 * (d.z - 0.55 + 0.7 * (e.z - 0.55));
       m.r += mz * 0.1 * (d.z - 0.55);
@@ -287,6 +374,12 @@ void main() {
       r = 0.31 + 0.2 * c.x + 0.22 * d.w;
     }
   }
-  o0 = vec4(t - uDepthOrigin, encodeNormal(n), id < 0 ? 20.0 : float(id) + min(float(steps) / 80.0, 0.98));
+  o0 = vec4(
+    t - uDepthOrigin,
+    encodeNormal(n),
+    id < 0
+      ? 20.0
+      : float(id) + (id == 2 && uStepView == 0 ? peelShade * 0.98 : min(float(steps) / 80.0, 0.98))
+  );
   o1 = vec4(sqrt(a), r);
 }

@@ -55,8 +55,9 @@ float peelPores(vec3 p) {
     vec3 k = c + vec3(i & 1, (i >> 1) & 1, i >> 2),
       h = hash33(k),
       d = p - k - 0.5 - (h - 0.5) * 0.7;
-    float q = max(1.0 - dot(d, d) / (0.16 + 0.2 * h.z), 0.0);
-    v += q * q * (0.25 + 0.75 * h.x);
+    float e = 0.06 + 0.3 * h.z * h.z,
+      q = max(1.0 - dot(d, d) / e, 0.0);
+    v += q * q * (0.35 + 0.65 * h.x) * sqrt(e * 2.8);
   }
   return v / (1.0 + 0.45 * v);
 }
@@ -76,20 +77,30 @@ const vec4 LEMON_ROTATION[5] = vec4[5](
   vec4(-0.9040721, 0.4273799, 0.9950042, 0.0998334),
   vec4(0.9689124, 0.247404, 0.9758974, 0.2182296)
 );
-float lemon(vec3 p, int i) {
+vec3 toLemonSpace(vec3 p, int i) {
   p -= LEMON_CENTER[i];
   vec4 cs = LEMON_ROTATION[i];
-  float a = LEMON_YAW[i];
   p.xz = vec2(cs.x * p.x + cs.y * p.z, -cs.y * p.x + cs.x * p.z);
   p.xy = vec2(cs.z * p.x + cs.w * p.y, -cs.w * p.x + cs.z * p.y);
+  return p;
+}
+float lemon(vec3 p, int i) {
+  p = toLemonSpace(p, i);
+  float a = LEMON_YAW[i];
   float d = ellipsoid(p, vec3(0.103, 0.083, 0.081));
   d = smoothMin(d, length(p - vec3(0.104, 0, 0)) - 0.014, 0.05);
   d = smoothMin(d, length(p + vec3(0.1, 0, 0)) - 0.012, 0.03);
   #ifndef FLAT
   if (d < 0.0045) {
-    float o = peelPores(p * 225.0 + a * 7.0 + 0.17 * sin(p.yzx * 210.0 + p.zxy * 130.0 + a * 5.0) + 0.17);
+    float o = peelPores(
+      p * 250.0 +
+        a * 7.0 +
+        0.17 * sin(p.yzx * 210.0 + p.zxy * 130.0 + a * 5.0) +
+        0.07 * sin(p.zxy * 830.0 + p.yzx * 610.0) +
+        0.17
+    );
     if (d < 0.003) peelPit = o;
-    d += o * 0.00062 - (noise(p * 46.0 + a * 9.0) - 0.5) * 0.0034 - (noise(p * 118.0 + a * 3.0) - 0.5) * 0.0012;
+    d += o * 0.0006 - (noise(p * 46.0 + a * 9.0) - 0.5) * 0.0034 - (noise(p * 118.0 + a * 3.0) - 0.5) * 0.0012;
     return d * 0.8;
   }
   return d - 0.0024;
