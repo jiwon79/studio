@@ -125,37 +125,37 @@ float softShadow(vec3 o, vec3 l) {
   }
   return r * r * (3.0 - 2.0 * r);
 }
-float shadowNoise = 0.0;
-float leafShadow(vec3 p, int N, float ph) {
+float leafLight(vec2 c, float h) {
+  return textureLod(uShadowMap, c * 0.5 + 0.5, 0.0).x > h + 0.018 ? 0.0 : 1.0;
+}
+// 가지와 잎에 가리지 않고 닿는 햇빛. samples가 1이면 또렷한 그림자, 5면 여러 프레임에 걸쳐 모을 표본이다.
+float leafShadow(vec3 p, int samples, float ph) {
   vec3 q = p - uShadowCenter;
   float h = dot(q, uSunDirection),
     r = max(-h * uSunRadius, 0.0011),
     v = 0.0;
   vec2 c = vec2(dot(q, uSunRight), dot(q, uSunUp));
   if (max(abs(c.x), abs(c.y)) > 0.97) return 1.0;
-  if (N > 4 && shadowNoise > 0.5) {
+  if (samples == 1) return leafLight(c, h);
+  if (samples == 5) {
     for (int i = 0; i < 5; i++) {
       float a = ph + float(i) * 2.39996,
         k = sqrt((float(i) + random()) / 5.0) * r;
-      v += textureLod(uShadowMap, (c + k * vec2(cos(a), sin(a))) * 0.5 + 0.5, 0.0).x > h + 0.018 ? 0.0 : 1.0;
+      v += leafLight(c + k * vec2(cos(a), sin(a)), h);
     }
     return v * 0.2;
   }
-  if (N > 4) {
-    for (int i = 0; i < 4; i++) {
-      float a = ph + float(i) * 1.5708;
-      v += textureLod(uShadowMap, (c + r * vec2(cos(a), sin(a))) * 0.5 + 0.5, 0.0).x > h + 0.018 ? 0.0 : 1.0;
+  // 한 프레임으로 끝낼 때. 반그림자 안에 고르게 흩은 24곳 중 8곳이 모두 같으면 멈춘다.
+  // 둘레만 살피면 반그림자보다 얇은 잎을 놓쳐 그림자 속이 빈다.
+  for (int j = 0; j < 3; j++) {
+    for (int i = j; i < 24; i += 3) {
+      float a = ph + float(i) * 2.39996,
+        k = sqrt((float(i) + 0.5) / 24.0) * r;
+      v += leafLight(c + k * vec2(cos(a), sin(a)), h);
     }
-    if (v == 0.0 || v == 4.0) return v * 0.25;
-    v = 0.0;
-    N = 10;
+    if (j == 0 && (v == 0.0 || v == 8.0)) return v * 0.125;
   }
-  for (int i = 0; i < N; i++) {
-    float a = float(i) * 2.39996 + ph,
-      k = N > 1 ? sqrt((float(i) + 0.5) / float(N)) * r : 0.0;
-    v += textureLod(uShadowMap, (c + k * vec2(cos(a), sin(a))) * 0.5 + 0.5, 0.0).x > h + 0.018 ? 0.0 : 1.0;
-  }
-  return v / float(N);
+  return v / 24.0;
 }
 vec3 flatAlbedo(int id, vec3 p) {
   return id == 10

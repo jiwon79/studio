@@ -136,12 +136,11 @@ Material materialAt(int id, vec3 p, inout vec3 n) {
     m.r += 0.12 * pit;
     // 가지에 쓸린 자국과 갈색 반점
     {
-      float l = abs(noise(q * vec3(26, 44, 44) + sd + 0.5 * noise(q * 70.0)) - 0.5),
-        k =
-          smoothstep(0.024, 0.004, l) *
-          smoothstep(0.56, 0.68, noise(q * 11.0 + sd * 3.0)) *
-          (0.6 + 0.4 * noise(q * 300.0));
-      m.a = mix(m.a, vec3(0.52, 0.35, 0.13), k * 0.6);
+      float k =
+        smoothstep(0.66, 0.92, noise(q * vec3(70, 330, 330) + sd + 1.4 * noise(q * 60.0))) *
+        smoothstep(0.54, 0.7, noise(q * 11.0 + sd * 3.0)) *
+        (0.5 + 0.5 * noise(q * 420.0));
+      m.a = mix(m.a, vec3(0.56, 0.38, 0.13), k * 0.5);
       m.r += 0.25 * k;
       vec3 u = q * 90.0 + sd,
         c = floor(u),

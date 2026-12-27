@@ -124,11 +124,10 @@ void main() {
         q += ng * 0.013;
       }
       if (!mp && v > 0.0) v *= softShadow(q, uSunDirection);
-      shadowNoise = uStill;
       if (!mp && v > 0.0)
         v *= leafShadow(
           q,
-          14,
+          uStill > 0.5 ? 5 : 24,
           uStill > 0.5
             ? random() * 6.283
             : fract(52.9829 * fract(dot(gl_FragCoord.xy + float(uFrame % 64) * 5.588, vec2(0.06711, 0.00584)))) * 6.283
