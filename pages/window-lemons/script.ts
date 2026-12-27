@@ -22,6 +22,9 @@ const DESKTOP_PIXELS = 7e6;
 /** 조작이 끝난 뒤에도 이만큼은 움직이는 화면으로 보고 속도를 우선한다 */
 const RELIGHT_FRAMES = 12;
 
+/** 그래픽 연결이 끊기면 구워 둔 텍스처가 사라져 이어 그릴 수 없다 */
+let connectionLost = false;
+
 function start(renderer: WindowLemonsRenderer, touch: boolean) {
   const { pose, options } = renderer;
   const pointers = new Map<number, { x: number; y: number }>();
@@ -184,10 +187,7 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   });
   connectChoices('views', (button) => { options.view = button.dataset.view as View; });
 
-  sun.addEventListener('input', () => {
-    options.sun = sun.valueAsNumber;
-    renderer.restart(6);
-  });
+  sun.addEventListener('input', () => { options.sun = sun.valueAsNumber; });
 
   // ───────── 실행
   const resolution = new AdaptiveResolution();
@@ -197,6 +197,7 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   let countedSeconds = 0;
 
   function tick(time: number) {
+    if (connectionLost) return;
     requestAnimationFrame(tick);
     const seconds = (time - previousTime) / 1000;
     previousTime = time;
@@ -227,6 +228,7 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
 
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
+  connectionLost = true;
   status.hidden = false;
   status.textContent = 'The graphics connection was lost. Reload the page.';
 });

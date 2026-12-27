@@ -293,6 +293,8 @@ export class WindowLemonsRenderer {
   private outputHistory = 0;
   private exposureRate = 1;
   private lightChanged = true;
+  /** 지금 화면의 해 위치. options.sun까지 미끄러지듯 따라간다. */
+  private sunPosition = this.options.sun;
 
   constructor(canvas: HTMLCanvasElement, options: { touch: boolean }) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -332,7 +334,7 @@ export class WindowLemonsRenderer {
 
   /** 빛이 바뀌어 다음 프레임에 그림자를 다시 그려야 하는가 */
   get relighting() {
-    return this.lightChanged;
+    return this.lightChanged || this.sunPosition !== this.options.sun;
   }
 
   /** 화면에 그리는 픽셀 수. 내부 해상도는 setScale로 따로 고른다. */
@@ -400,6 +402,7 @@ export class WindowLemonsRenderer {
     const follow = 1 - Math.exp(-seconds * 9);
     const camera = this.follow(follow);
     this.followFocus(follow, camera);
+    this.followSun(follow);
     if (this.lightChanged) {
       this.updateLight();
       this.lightChanged = false;
@@ -464,6 +467,14 @@ export class WindowLemonsRenderer {
     }
   }
 
+  /** 슬라이더는 값이 끊겨서 들어오므로 그대로 쓰면 그림자가 한 칸씩 튄다. */
+  private followSun(amount: number) {
+    const gap = this.options.sun - this.sunPosition;
+    if (gap === 0) return;
+    this.sunPosition = Math.abs(gap) < 0.0005 ? this.options.sun : this.sunPosition + gap * amount;
+    this.restart(6);
+  }
+
   /** 마지막으로 남긴 간접광이 어느 카메라에서 나온 것인지 기억한다. */
   private keepPreviousCamera() {
     const { camera, lightUniforms: previous } = this;
@@ -507,7 +518,7 @@ export class WindowLemonsRenderer {
   private updateLight() {
     const { sun, light, renderer, gl } = this;
     const weather = WEATHER[this.options.weather];
-    const direction = sun.uSunDirection.value.set(-1, weather.height, 0.5 + 0.85 * this.options.sun).normalize();
+    const direction = sun.uSunDirection.value.set(-1, weather.height, 0.5 + 0.85 * this.sunPosition).normalize();
     sun.uSunRight.value.set(0, 1, 0).cross(direction).normalize();
     sun.uSunUp.value.crossVectors(direction, sun.uSunRight.value);
     light.uSunColor.value.fromArray(weather.sun);
