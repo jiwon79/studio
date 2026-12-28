@@ -5,6 +5,9 @@
   --ink: #fbf6ea;
   --shade: #1c1610;
   --lemon: #f4cf3a;
+  --edge: 28px;
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --right: max(var(--edge), env(safe-area-inset-right));
 }
 
 * {
@@ -45,130 +48,271 @@ body {
   cursor: grabbing;
 }
 
-header {
-  position: fixed;
-  top: max(16px, env(safe-area-inset-top));
-  right: 20px;
-  left: 20px;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  pointer-events: none;
-  text-shadow: 0 1px 12px #000a;
-}
-
-h1 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-#hint {
-  margin: 0;
-  font-size: 14px;
-  text-wrap: balance;
-  transition: opacity 0.8s;
-}
-
-#hint.is-hidden {
-  opacity: 0;
-}
-
 button {
-  flex: none;
   min-height: 44px;
-  padding: 0 13px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: none;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
+  color: inherit;
+  font: 500 14px/1.3 'Instrument Sans', system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* 첫 장면이 그려진 뒤에 나타난다 */
+#view-tools,
+#light-tools {
+  position: fixed;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s;
+}
+
+.is-ready #view-tools,
+.is-ready #light-tools {
+  visibility: visible;
+  opacity: 1;
+}
+
+#view-tools > *,
+#light-tools > * {
   pointer-events: auto;
 }
 
-button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--shade);
-}
-
-.group {
+/* ───────── 보기: 벽의 그늘진 오른쪽 위 */
+#view-tools {
+  top: 0;
+  right: 0;
+  z-index: 1;
   display: flex;
-  padding: 3px;
-  border-radius: 12px;
-  background: #0007;
+  justify-content: flex-end;
+  width: min(420px, 100%);
+  padding: max(14px, env(safe-area-inset-top)) calc(var(--right) - 12px) 60px 60px;
+  background: radial-gradient(farthest-side at 100% 0, #1c161099, #1c161000);
+  text-shadow: 0 1px 10px #1c1610a6;
 }
 
-#reset-view {
-  align-self: start;
-  border-radius: 12px;
-  background: #0007;
+#more-panel {
+  position: absolute;
+  top: calc(max(14px, env(safe-area-inset-top)) + 50px);
+  right: calc(var(--right) - 12px);
+  width: 216px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #1c1610e0;
+  text-shadow: none;
 }
 
-#controls {
-  position: fixed;
+#more-panel button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 400;
+}
+
+#more-panel button[aria-pressed='true'] {
+  font-weight: 500;
+}
+
+#more-panel button[aria-pressed='true']::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lemon);
+  content: '';
+}
+
+#polygons {
+  position: relative;
+  margin-top: 13px;
+}
+
+#polygons::before {
+  position: absolute;
+  top: -7px;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: #fbf6ea26;
+  content: '';
+}
+
+#stats {
+  margin: 4px 12px 8px;
+  color: #fbf6eab3;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────── 빛: 왼쪽은 해, 오른쪽은 날씨. 가운데 아래의 레몬은 비워 둔다 */
+#light-tools {
+  --sun: 0.45;
+  --sun-color: #ffc45e;
   right: 0;
   bottom: 0;
   left: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 16px max(14px, env(safe-area-inset-bottom));
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 56px var(--right) max(18px, env(safe-area-inset-bottom)) var(--left);
   background: linear-gradient(#1c161000, #1c1610b8);
-  pointer-events: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
-#controls > * {
-  pointer-events: auto;
+#light-tools[data-weather='morning'] {
+  --sun-color: #fff0cf;
 }
 
-#more-panel {
+#light-tools[data-weather='cloudy'] {
+  --sun-color: #b9bab6;
+}
+
+/* 해는 오른쪽으로 갈수록 낮아진다. 곡선과 해가 모두 y = x²을 따른다 */
+#sun-path {
+  --inset: 12px;
+  --drop: 48px;
+  position: relative;
   display: flex;
-  flex: 0 0 100%;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
+  flex: 0 1 216px;
+  align-items: flex-end;
+  height: 72px;
+  margin-left: calc(-1 * var(--inset));
+  padding-left: var(--inset);
+  transition: opacity 0.5s;
+}
+
+#sun-path:has(:disabled) {
+  opacity: 0.45;
+}
+
+#sun-path svg {
+  position: absolute;
+  top: var(--inset);
+  left: var(--inset);
+  width: calc(100% - 2 * var(--inset));
+  height: var(--drop);
+  overflow: visible;
+}
+
+#sun-path path {
+  fill: none;
+  stroke: #fbf6eab3;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+#sun-disc {
+  position: absolute;
+  top: calc(var(--inset) + var(--sun) * var(--sun) * var(--drop));
+  left: calc(var(--inset) + var(--sun) * (100% - 2 * var(--inset)));
+  width: 22px;
+  height: 22px;
+  margin: -11px;
+  border-radius: 50%;
+  background: var(--sun-color);
+  box-shadow: 0 0 26px 6px color-mix(in srgb, var(--sun-color) 50%, transparent);
   pointer-events: none;
+  transition: background-color 0.6s, box-shadow 0.6s;
 }
 
-#more-panel > * {
-  pointer-events: auto;
-}
-
-#stats {
-  flex: 0 0 100%;
+#sun {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  text-shadow: 0 1px 8px #000;
+  opacity: 0;
+  cursor: ew-resize;
+  appearance: none;
 }
 
-label {
+#sun::-webkit-slider-thumb {
+  width: calc(2 * var(--inset));
+  height: 72px;
+  appearance: none;
+}
+
+#sun::-moz-range-thumb {
+  width: calc(2 * var(--inset));
+  height: 72px;
+  border: 0;
+}
+
+#sun:focus-visible + #sun-disc {
+  outline: 2px solid var(--lemon);
+  outline-offset: 4px;
+}
+
+/* 세 칸짜리 창. 고른 칸에만 빛이 든다 */
+#weather {
   display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-  margin: 0 8px;
-  font-size: 14px;
+  flex: none;
+  gap: 3px;
 }
 
-label:has(:disabled) {
-  opacity: 0.4;
+#weather button {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  width: 72px;
+  padding: 0;
+  color: #fbf6eac7;
 }
 
-input[type='range'] {
-  width: 150px;
-  height: 44px;
-  accent-color: var(--lemon);
+#weather button::before {
+  width: 100%;
+  height: 48px;
+  border-radius: 2px;
+  background: url('./assets/weather.webp') 0 0 / 300% 100%;
+  content: '';
+  filter: brightness(0.5);
+  transition: filter 0.5s;
+}
+
+#weather button:first-child::before {
+  border-radius: 9px 2px 2px 9px;
+}
+
+#weather button:last-child::before {
+  border-radius: 2px 9px 9px 2px;
+}
+
+#weather [data-weather='morning']::before {
+  background-position-x: 50%;
+}
+
+#weather [data-weather='cloudy']::before {
+  background-position-x: 100%;
+}
+
+#weather button[aria-pressed='true'] {
+  color: inherit;
+}
+
+#weather button[aria-pressed='true']::before {
+  filter: none;
+}
+
+@media (hover: hover) {
+  #view-tools > button:hover,
+  #more-panel button:hover {
+    background: #fbf6ea1f;
+  }
+
+  #weather button:hover {
+    color: inherit;
+  }
+
+  #weather button[aria-pressed='false']:hover::before {
+    filter: brightness(0.75);
+  }
 }
 
 :focus-visible {
@@ -203,48 +347,20 @@ input[type='range'] {
   pointer-events: none;
 }
 
-/* 넓은 화면에서는 가운데 아래에 놓인 레몬을 가리지 않게 양쪽으로 나눈다 */
-@media (min-width: 760px) {
-  #controls {
-    justify-content: flex-end;
-    padding-right: 20px;
-    padding-left: 20px;
-  }
-
-  #controls > label {
-    margin: 0 auto 0 0;
-  }
-
-  #more-panel {
-    justify-content: flex-end;
-  }
-
-  #stats {
-    text-align: right;
-  }
-}
-
 @media (max-width: 560px) {
-  #controls > label {
-    flex: 0 0 100%;
-    justify-content: center;
-    margin: 0;
-  }
-
-  input[type='range'] {
-    width: 200px;
+  :root {
+    --edge: 18px;
   }
 }
 
-@media (max-width: 370px) {
-  #controls {
-    gap: 6px;
-    padding-right: 8px;
-    padding-left: 8px;
+@media (max-width: 350px) {
+  #light-tools {
+    gap: 8px;
   }
 
-  #controls button {
-    padding: 0 9px;
+  #weather button {
+    width: 64px;
+    font-size: 13px;
   }
 }
 

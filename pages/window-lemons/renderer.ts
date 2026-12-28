@@ -18,6 +18,13 @@ export type SceneOptions = { weather: Weather; sun: number; view: View; polygons
 
 /** 멈춘 화면은 이만큼 모은 뒤 렌더링을 쉰다 */
 const MAX_STILL_FRAMES = 420;
+/**
+ * 초점이나 렌즈가 바뀌는 동안 이어 쓰는 지난 화면의 양.
+ * 한 프레임은 렌즈의 한 점에서만 찍으므로, 이보다 적으면 흐린 배경이 렌즈를 따라 떨린다.
+ */
+const REFOCUS_HISTORY = 36;
+/** 멈춘 뒤 렌즈를 다 여는 데 걸리는 시간(초) */
+const LENS_SECONDS = 0.7;
 /** 이만큼 모은 뒤에는 흐림 없이 표본을 그대로 쌓는다 */
 const FILTERED_FRAMES = 48;
 /** 껍질을 물체보다 이만큼 부풀려 광선의 출발점으로 쓴다(m) */
@@ -31,6 +38,7 @@ const PATCH_SIZE = 1536;
 const PATCH_TILES_PER_SIDE = 4;
 
 const { NearestFilter, LinearFilter } = THREE;
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 type Uniforms = Record<string, THREE.IUniform>;
 type Patch = { target: THREE.WebGLRenderTarget; x: number; z: number; half: number };
@@ -287,6 +295,8 @@ export class WindowLemonsRenderer {
   private readonly previousResolution = new THREE.Vector2(2, 2);
   private frame = 0;
   private stillFrames = 0;
+  /** 렌즈를 연 정도(0–1). 표본이 아직 적을 때 활짝 열면 배경이 덜컥 움직인다. */
+  private lensOpening = 0;
   private lightHistory = 0;
   /** 흐림 없이 표본을 쌓는 동안 true. 이때는 마지막 간접광을 덮어쓰지 않아서 다시 움직일 때 이어 쓸 수 있다. */
   private keepingLight = false;
@@ -416,7 +426,8 @@ export class WindowLemonsRenderer {
     const sharp = moving || !final || this.stillFrames === 0;
     this.keepPreviousCamera();
     this.frame++;
-    this.updateCamera(camera, sharp, final);
+    this.lensOpening = sharp ? 0 : Math.min(1, this.lensOpening + seconds / LENS_SECONDS);
+    this.updateCamera(camera, final);
 
     this.drawGeometry(internal);
     if (final) this.drawIndirectLight(internal, camera, sharp);
@@ -437,9 +448,10 @@ export class WindowLemonsRenderer {
 
   private follow(amount: number): Camera {
     let changed = false;
+    // 이만큼 남으면 한 번에 붙인다. 가까이서는 각도가 조금만 달라져도 배경이 크게 움직인다.
+    const tolerance = 0.0004 * this.current.zoom;
     for (const key of POSE_KEYS) {
       const difference = this.pose[key] - this.current[key];
-      const tolerance = 0.0004 * (key === 'azimuth' || key === 'elevation' ? 1 : this.current.zoom);
       if (Math.abs(difference) > tolerance) this.current[key] += difference * amount;
       else if (difference) this.current[key] = this.pose[key];
       else continue;
@@ -463,7 +475,7 @@ export class WindowLemonsRenderer {
       if (gap < 0.0006 * camera.distance) this.focus.copy(this.focusTarget);
       else this.focus.lerp(this.focusTarget, amount);
       this.stillFrames = Math.min(this.stillFrames, 10);
-      this.outputHistory = Math.min(this.outputHistory, 3);
+      this.outputHistory = Math.min(this.outputHistory, REFOCUS_HISTORY);
     }
   }
 
@@ -495,10 +507,10 @@ export class WindowLemonsRenderer {
     this.previousResolution.set(this.width, this.height);
   }
 
-  private updateCamera(view: Camera, sharp: boolean, jitter: boolean) {
+  private updateCamera(view: Camera, jitter: boolean) {
     const { camera, light } = this;
     const index = (this.frame % 4096) + 1;
-    const aperture = sharp ? 0 : 0.013 * Math.min(1, Math.pow(view.distance / 2.9, 1.15));
+    const aperture = 0.013 * smoothstep(this.lensOpening) * Math.min(1, Math.pow(view.distance / 2.9, 1.15));
     const angle = halton(index, 2) * 6.2832;
     const radius = Math.sqrt(halton(index, 3)) * aperture;
     const lens = camera.uLensOffset.value.set(Math.cos(angle) * radius, Math.sin(angle) * radius);
@@ -611,7 +623,7 @@ export class WindowLemonsRenderer {
       this.geometryUniforms.uPatchRect.value.set(next.x, next.z, next.half, next.half);
       this.geometryUniforms.uPatchReady.value = 1;
       this.stillFrames = Math.min(this.stillFrames, 14);
-      this.outputHistory = Math.min(this.outputHistory, 6);
+      this.outputHistory = Math.min(this.outputHistory, REFOCUS_HISTORY);
     }
     return true;
   }
@@ -688,7 +700,7 @@ export class WindowLemonsRenderer {
     this.run(moving && final ? this.movingPass : this.stillPass, next);
     this.output = [next, previous];
     this.stillFrames++;
-    this.outputHistory = moving ? 4 : clamp(this.outputHistory + 1, 1, 160);
+    this.outputHistory = moving ? 4 : clamp(this.outputHistory + 1, 1, this.lensOpening < 1 ? REFOCUS_HISTORY : 160);
 
     uniforms.uPrevPosition.value.copy(camera.position);
     uniforms.uPrevRight.value.copy(camera.right);
