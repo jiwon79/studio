@@ -7,7 +7,6 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 
 const canvas = element<HTMLCanvasElement>('artwork');
 const status = element('status');
-const hint = element('hint');
 const stats = element('stats');
 const focusRing = element('focus-ring');
 const closeUp = element<HTMLButtonElement>('close-up');
@@ -45,7 +44,6 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   window.addEventListener('resize', resize);
 
   // ───────── 시점
-  const hideHint = () => hint.classList.add('is-hidden');
   const zoomedIn = () => pose.zoom <= 0.9;
   const syncCloseUp = () => { closeUp.textContent = zoomedIn() ? 'Reset view' : 'Lemon close-up'; };
   const pickAt = (x: number, y: number) => renderer.pick(x / window.innerWidth, y / window.innerHeight);
@@ -55,7 +53,6 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   let ringTimer = 0;
 
   function zoomTo(zoom: number, x: number, y: number, surface?: Vector3) {
-    hideHint();
     if (zoom < pose.zoom) {
       // 한 번의 확대 동작이 이어지는 동안에는 처음 짚은 점을 붙잡는다.
       const now = performance.now();
@@ -79,7 +76,6 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   }
 
   function focusAt(x: number, y: number) {
-    hideHint();
     const point = pickAt(x, y);
     if (!point) return null;
     renderer.focusOn(point);
@@ -110,7 +106,6 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
     if (pointers.size === 1) {
       if (tapStart && Math.hypot(point.x - tapStart.x, point.y - tapStart.y) < 7) return;
       tapStart = null;
-      hideHint();
       orbit(pose, point.x - previous.x, point.y - previous.y);
     }
     pointers.set(event.pointerId, point);
@@ -148,7 +143,6 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
 
   // ───────── 버튼
   closeUp.addEventListener('click', () => {
-    hideHint();
     const reset = zoomedIn();
     Object.assign(pose, reset ? HOME_POSE : lemonCloseUp(renderer.aspect));
     renderer.focusOn(reset ? homeTarget(renderer.aspect) : LEMON_POINT);
@@ -156,7 +150,6 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   });
 
   more.addEventListener('click', () => {
-    hideHint();
     morePanel.hidden = !morePanel.hidden;
     more.setAttribute('aria-expanded', String(!morePanel.hidden));
   });
