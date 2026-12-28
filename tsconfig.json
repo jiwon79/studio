@@ -28,6 +28,7 @@
     "pages/smile-flower/**/*.ts",
     "pages/glow-dice/**/*.ts",
     "pages/ascii-pond/**/*.ts",
+    "pages/window-lemons/**/*.ts",
     "common/**/*.test.ts",
     "common/**/*.spec.ts",
     "pages/**/*.test.ts",
