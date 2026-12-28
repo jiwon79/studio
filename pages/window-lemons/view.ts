@@ -28,6 +28,7 @@ export const LEMON_POINT = new THREE.Vector3(0.075, 0.088, 0.42);
 
 const MIN_ZOOM = 0.035;
 const MAX_ZOOM = 1.15;
+export const MAX_ELEVATION = 0.62;
 const HALF_HEIGHT = 0.215;
 const PORTRAIT_ASPECT = 1.05;
 
@@ -78,7 +79,7 @@ export function placeCamera(pose: Readonly<Pose>, aspect: number): Camera {
 
 export function orbit(pose: Pose, dx: number, dy: number) {
   pose.azimuth = clamp(pose.azimuth - dx * 0.0035, -0.62, 0.72);
-  pose.elevation = clamp(pose.elevation + dy * 0.003, 0.03, 0.62);
+  pose.elevation = clamp(pose.elevation + dy * 0.003, 0.03, MAX_ELEVATION);
 }
 
 /** 다가갈 때는 anchor가 화면의 같은 자리에 머물고, 멀어질 때는 처음 구도로 돌아간다. */
