@@ -25,36 +25,33 @@
 </head>
 <body>
   <canvas id="artwork" aria-label="Still life in window light: a ceramic vase with an olive branch, a bowl of lemons and a brass cup"></canvas>
-  <header>
-    <div>
-      <h1>Window Lemons</h1>
-      <p id="hint">Drag to look around. Pinch or scroll to zoom.</p>
-    </div>
-    <button id="reset-view" type="button" hidden>Reset view</button>
-  </header>
   <div id="focus-ring" aria-hidden="true"></div>
-  <div id="controls">
+  <div id="view-tools">
+    <button id="close-up" type="button">Lemon close-up</button>
+    <button id="more" type="button" aria-expanded="false" aria-controls="more-panel">How it’s drawn</button>
+    <p id="hint">Drag to look around. Pinch or scroll to zoom.</p>
     <div id="more-panel" hidden>
-      <p id="stats"></p>
-      <div class="group" id="views" role="group" aria-label="View">
+      <div id="views" role="group" aria-label="View">
         <button type="button" data-view="final" aria-pressed="true">Final</button>
         <button type="button" data-view="normals" aria-pressed="false">Normals</button>
         <button type="button" data-view="steps" aria-pressed="false">Ray steps</button>
         <button type="button" data-view="sources" aria-pressed="false">Mesh/SDF</button>
       </div>
-      <div class="group">
-        <button id="close-up" type="button">Lemon close-up</button>
-        <button id="polygons" type="button" aria-pressed="false">Polygons</button>
-      </div>
+      <button id="polygons" type="button" aria-pressed="false">Polygons</button>
+      <p id="stats"></p>
     </div>
-    <label for="sun">Sun<input id="sun" type="range" min="0" max="1" step="0.005" value="0.45"></label>
-    <div class="group" id="weather" role="group" aria-label="Weather">
+  </div>
+  <div id="light-tools" data-weather="afternoon">
+    <label id="sun-path">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 0 100 100"/></svg>
+      <input id="sun" type="range" min="0" max="1" step="0.005" value="0.45">
+      <span id="sun-disc"></span>
+      Sun
+    </label>
+    <div id="weather" role="group" aria-label="Weather">
       <button type="button" data-weather="afternoon" aria-pressed="true">Afternoon</button>
       <button type="button" data-weather="morning" aria-pressed="false">Morning</button>
       <button type="button" data-weather="cloudy" aria-pressed="false">Cloudy</button>
-    </div>
-    <div class="group">
-      <button id="more" type="button" aria-expanded="false" aria-controls="more-panel">More</button>
     </div>
   </div>
   <p id="status" role="status">Setting the scene</p>

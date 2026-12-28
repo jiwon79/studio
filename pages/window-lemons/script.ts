@@ -10,7 +10,8 @@ const status = element('status');
 const hint = element('hint');
 const stats = element('stats');
 const focusRing = element('focus-ring');
-const resetView = element<HTMLButtonElement>('reset-view');
+const closeUp = element<HTMLButtonElement>('close-up');
+const lightTools = element('light-tools');
 const sun = element<HTMLInputElement>('sun');
 const polygons = element<HTMLButtonElement>('polygons');
 const more = element<HTMLButtonElement>('more');
@@ -45,7 +46,8 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
 
   // ───────── 시점
   const hideHint = () => hint.classList.add('is-hidden');
-  const syncResetView = () => { resetView.hidden = pose.zoom > 0.9; };
+  const zoomedIn = () => pose.zoom <= 0.9;
+  const syncCloseUp = () => { closeUp.textContent = zoomedIn() ? 'Reset view' : 'Lemon close-up'; };
   const pickAt = (x: number, y: number) => renderer.pick(x / window.innerWidth, y / window.innerHeight);
 
   let anchor: Vector3 | null = null;
@@ -73,7 +75,7 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
         renderer.focusOn(target);
       }
     }
-    syncResetView();
+    syncCloseUp();
   }
 
   function focusAt(x: number, y: number) {
@@ -145,23 +147,18 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   }, { passive: false });
 
   // ───────── 버튼
-  resetView.addEventListener('click', () => {
-    Object.assign(pose, HOME_POSE);
-    renderer.focusOn(homeTarget(renderer.aspect));
-    syncResetView();
-  });
-
-  element('close-up').addEventListener('click', () => {
+  closeUp.addEventListener('click', () => {
     hideHint();
-    Object.assign(pose, lemonCloseUp(renderer.aspect));
-    renderer.focusOn(LEMON_POINT);
-    syncResetView();
+    const reset = zoomedIn();
+    Object.assign(pose, reset ? HOME_POSE : lemonCloseUp(renderer.aspect));
+    renderer.focusOn(reset ? homeTarget(renderer.aspect) : LEMON_POINT);
+    syncCloseUp();
   });
 
   more.addEventListener('click', () => {
+    hideHint();
     morePanel.hidden = !morePanel.hidden;
     more.setAttribute('aria-expanded', String(!morePanel.hidden));
-    more.textContent = morePanel.hidden ? 'More' : 'Less';
   });
 
   polygons.addEventListener('click', () => {
@@ -183,11 +180,15 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   }
   connectChoices('weather', (button) => {
     options.weather = button.dataset.weather as Weather;
+    lightTools.dataset.weather = options.weather;
     sun.disabled = options.weather === 'cloudy';
   });
   connectChoices('views', (button) => { options.view = button.dataset.view as View; });
 
-  sun.addEventListener('input', () => { options.sun = sun.valueAsNumber; });
+  sun.addEventListener('input', () => {
+    options.sun = sun.valueAsNumber;
+    lightTools.style.setProperty('--sun', sun.value);
+  });
 
   // ───────── 실행
   const resolution = new AdaptiveResolution();
@@ -209,6 +210,7 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
 
     const drawn = renderer.draw(Math.min(0.05, seconds));
     status.hidden = true;
+    document.body.classList.add('is-ready');
     if (!drawn || seconds > 1) {
       resolution.skip(3);
       return;
