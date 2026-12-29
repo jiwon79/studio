@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runway Walk 공유 이미지 합성</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #161616; color: #f4f2ec; font-family: system-ui, sans-serif; }
+    main { max-width: 1200px; margin: auto; }
+    h1 { font-size: 22px; margin: 0 0 12px; }
+    p { color: #c5c2bc; line-height: 1.6; }
+    canvas { display: block; width: 100%; height: auto; border: 1px solid #353535; }
+    iframe { display: block; width: 300px; height: 300px; margin-top: 16px; border: 1px solid #353535; }
+    button { border: 0; border-radius: 6px; padding: 12px 20px; background: #f4f2ec; color: #111; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Runway Walk 공유 이미지 합성</h1>
+    <p>아래에서 재생 중인 실제 작품을 정한 사진에서 멈추고, 그 캔버스에 작품명만 합성합니다. 생성형 이미지나 JPEG 중간 파일은 사용하지 않습니다.</p>
+    <canvas id="preview" width="1200" height="630" role="img" aria-label="주황색 롱코트를 입고 걷는 모델과 왼쪽 위 Runway Walk 작품명이 있는 공유 이미지"></canvas>
+    <p id="status" role="status">작품과 Pretendard를 불러오는 중…</p>
+    <button id="download" disabled>PNG 다운로드</button>
+    <p>저장 위치: <code>pages/runway-walk/assets/og-image.png</code></p>
+    <iframe id="artwork" title="재생 중인 작품"></iframe>
+  </main>
+  <script type="module">
+    const socialImage = { width: 1200, height: 630, title: 'Runway Walk', angle: 30, frame: 4106 };
+    const canvas = document.querySelector('#preview');
+    const status = document.querySelector('#status');
+    const download = document.querySelector('#download');
+    const artwork = document.querySelector('#artwork');
+
+    /** Let the real page play until the chosen photograph is on screen, then pause it there. */
+    async function pausedPhotograph() {
+      artwork.src = `/pages/runway-walk/angle.html?angle=${socialImage.angle}`;
+      await new Promise(resolve => artwork.addEventListener('load', resolve, { once: true }));
+      const page = artwork.contentDocument;
+      const person = page.querySelector('#person');
+      const deadline = performance.now() + 120_000;
+      while (person.dataset.frameIndex !== String(socialImage.frame)) {
+        if (performance.now() > deadline) throw new Error(`${socialImage.angle}°에서 ${socialImage.frame}번 사진이 나오지 않았습니다.`);
+        await new Promise(resolve => setTimeout(resolve, 5));
+      }
+      const KeyboardEvent = artwork.contentWindow.KeyboardEvent;
+      page.querySelector('#surface').dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', cancelable: true }));
+      if (person.dataset.frameIndex !== String(socialImage.frame)) throw new Error('멈추기 전에 사진이 바뀌었습니다. 새로고침해 주세요.');
+      return person;
+    }
+
+    function drawSocialImage(context, person) {
+      const { width, height } = socialImage;
+      context.fillStyle = '#d8d6d0';
+      context.fillRect(0, 0, width, height);
+      // The same halo as `.halo` in angle.css, stretched to the card.
+      const rx = width / 2 * Math.SQRT2, ry = height * .84 / 2 * Math.SQRT2;
+      context.save();
+      context.beginPath(); context.rect(0, height * .08, width, height * .84); context.clip();
+      context.translate(width / 2, height / 2); context.scale(1, ry / rx);
+      const halo = context.createRadialGradient(0, 0, 0, 0, 0, rx);
+      halo.addColorStop(0, '#ede9df55'); halo.addColorStop(.66, '#ede9df00');
+      context.fillStyle = halo; context.fillRect(-rx, -rx, rx * 2, rx * 2);
+      context.restore();
+      context.imageSmoothingQuality = 'high';
+      const personWidth = height * person.width / person.height;
+      context.drawImage(person, (width - personWidth) / 2, 0, personWidth, height);
+      context.font = '700 52px Pretendard';
+      context.fillStyle = '#161616';
+      context.fillText(socialImage.title, 56, 82);
+    }
+
+    try {
+      const font = new FontFace('Pretendard', 'url(/pages/smile-flower/assets/PretendardVariable.woff2)', { weight: '100 900' });
+      const [loadedFont, person] = await Promise.all([font.load(), pausedPhotograph()]);
+      document.fonts.add(loadedFont);
+      drawSocialImage(canvas.getContext('2d'), person);
+      status.textContent = `${socialImage.width} × ${socialImage.height} PNG 준비 완료 · ${socialImage.title}`;
+      download.disabled = false;
+      download.addEventListener('click', () => {
+        canvas.toBlob(blob => {
+          if (!blob) { status.textContent = 'PNG 저장에 실패했습니다.'; return; }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'runway-walk-og-image.png';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, 'image/png');
+      });
+    } catch (error) {
+      status.textContent = `이미지 합성 실패: ${error.message}`;
+    }
+  </script>
+</body>
+</html>
