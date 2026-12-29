@@ -1,4 +1,3 @@
-import { comparisonControls, type PhotoVersion } from './comparison-controls';
 import { directionPhotos } from './direction-photos';
 import { qualityLibrary } from './quality-library';
 import data from './angles.json';
@@ -40,17 +39,7 @@ function persist() {
 }
 function label(value: number) { return `${value < 0 ? '−' : value > 0 ? '+' : ''}${Math.abs(value)}°`; }
 
-const variants = {
-  enhanced: qualityLibrary(() => { if (!ready) startup.update(variants.enhanced.statsFor(directionPhotos(target))); }),
-  original: qualityLibrary(() => {
-    if (ready && pendingVersion === 'original') {
-      const stats = variants.original.statsFor(directionPhotos(renderedTarget));
-      comparison.progress(Math.floor(stats.loaded / stats.total * 100));
-    }
-  }, 'original'),
-};
-let activeVersion: PhotoVersion = 'enhanced';
-let photographs = variants.enhanced;
+const photographs = qualityLibrary(() => { if (!ready) startup.update(photographs.statsFor(directionPhotos(target))); });
 context.imageSmoothingQuality = 'high';
 let ready = false;
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,62 +54,10 @@ let generation = 0, stream = 0, filling: number | undefined;
 let lastTime = 0, carry = 0;
 let drag: { id: number; x: number; y: number; start: number; axis?: 'x' | 'y' } | undefined;
 const wheel = new WheelTurn();
-let versionRequest = 0;
-let pendingVersion: PhotoVersion | undefined;
-const comparison = comparisonControls(changeVersion, playing, setPlaying);
 function setPlaying(value: boolean) {
   playing = value; carry = 0; lastTime = 0;
   surface.dataset.playing = String(playing);
-  status.textContent = playing ? '재생' : '일시정지';
-  comparison.playback(playing);
-}
-
-/** Keep the current edit moving while the other version downloads. Handoff
- * changes only pixels: the frame ID, live tick and appearance history stay put. */
-async function changeVersion(version: PhotoVersion) {
-  const epoch = ++versionRequest;
-  pendingVersion = undefined;
-  const current = () => epoch === versionRequest;
-  if (!ready || version === activeVersion) {
-    comparison.pending(false); comparison.selected(activeVersion); return;
-  }
-  pendingVersion = version;
-  comparison.pending(true);
-  let didFail = false;
-  const next = variants[version];
-  try {
-    while (current()) {
-      const yaw = renderedTarget;
-      await next.preloadDirection(yaw, () => current() && renderedTarget === yaw);
-      if (!current()) return;
-      if (yaw !== renderedTarget) continue;
-      const indices = [block, ...upcoming].flatMap(cut => cutIndices(cut));
-      next.retain(indices);
-      await next.prepare(indices);
-      if (!current()) return;
-      if (yaw !== renderedTarget || ![block, ...upcoming].every(cut => next.available(cutIndices(cut)))) continue;
-      generation++; stream++;
-      directionLoading = undefined; setBusy(false);
-      planned = []; bufferPlanned = [];
-      activeVersion = version; photographs = next;
-      retainPhotos(); draw();
-      comparison.selected(activeVersion);
-      void fillBuffer();
-      if (target !== renderedTarget) void turn();
-      return;
-    }
-  } catch {
-    if (current()) {
-      didFail = true;
-      status.textContent = '비교 사진을 준비하지 못했어요. 다시 선택해 주세요.';
-      comparison.selected(activeVersion);
-    }
-  } finally {
-    if (current()) {
-      pendingVersion = undefined;
-      if (didFail) comparison.failed(); else comparison.pending(false);
-    }
-  }
+  status.textContent = playing ? 'Playing' : 'Paused';
 }
 function beginFrame(width: number, height: number) {
   const scale = width / data.tileWidth;
@@ -160,7 +97,6 @@ function paint(row: AngleFrame, yaw: number) {
   canvas.dataset.continuation = String(block.sourceContinuation);
   canvas.dataset.cutTick = String(block.before.tick);
   canvas.dataset.clock = String(clock);
-  canvas.dataset.quality = activeVersion;
   canvas.dataset.imageFormat = photographs.format;
   canvas.dataset.gptRestored = String(!['original', 'sharpened'].includes(photographs.provider(index)));
   canvas.dataset.qualityProvider = photographs.provider(index);
@@ -195,10 +131,10 @@ async function fillBuffer() {
   finally { if (filling === epoch) filling = undefined; }
 }
 function failed(error?:unknown) {
-  playing = false; comparison.playback(false);
+  playing = false;
   surface.dataset.playing = 'false';
   surface.setAttribute('aria-busy', 'false');
-  status.textContent = error instanceof WalkCoverageError?'이 각도의 보행 소스가 부족해 재생을 멈췄어요. 다른 각도를 선택해 주세요.':'프레임을 불러오지 못했어요. 새로고침해 주세요.';
+  status.textContent = error instanceof WalkCoverageError?'Playback stopped: this angle does not have enough walking photos. Try another angle.':'Could not load the next photos. Please refresh the page.';
   if (!ready) startup.fail();
 }
 function setBusy(value: boolean) { surface.setAttribute('aria-busy', String(value)); }
@@ -263,7 +199,7 @@ async function turn() {
   catch (error) {
     if (error instanceof WalkCoverageError) { failed(error); return; }
     target = renderedTarget; announceAngle(); persist();
-    status.textContent = '이 각도의 사진을 불러오지 못했어요. 다시 돌려 주세요.';
+    status.textContent = 'Could not load the photos for this angle. Try turning again.';
   }
 }
 function setAngle(value: number) {
@@ -361,7 +297,7 @@ async function load() {
     startup.finish();
     surface.dataset.playing = String(playing);
     requestAnimationFrame(tick);
-    void variants.enhanced.preloadRest(() => target);
+    void photographs.preloadRest(() => target);
   } catch(error) { failed(error); }
 }
 document.querySelector('#loading-retry')!.addEventListener('click', () => location.reload());

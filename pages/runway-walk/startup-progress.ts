@@ -19,7 +19,7 @@ export function startupProgress(element: HTMLElement) {
       text('loading-percent', `${result.percent}%`);
       text('loading-enhanced', `${result.loaded.toLocaleString()} / ${result.total.toLocaleString()}`);
       text('loading-bytes', `${(state.bytes / 1024 ** 2).toFixed(1)} MB`);
-      progress.setAttribute('aria-valuetext', `${result.loaded} / ${result.total}장 다운로드 완료`);
+      progress.setAttribute('aria-valuetext', `${result.loaded} of ${result.total} photos downloaded`);
     },
     prepare(done: number, total: number) {
       prepared = total > 0 && done === total;
