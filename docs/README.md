@@ -70,6 +70,7 @@ docs/
 ### Runway Walk
 
 - [`rebuild-guide.md`](./artworks/runway-walk/rebuild-guide.md) - 원본 영상·모델 준비, 인물과 동작 재추출, 사진 배포본 생성 절차와 별도 Python 환경 기록
+- [`social-share-image.md`](./artworks/runway-walk/social-share-image.md) - 실제 작품을 정한 사진에서 멈춰 Runway Walk 제목을 합성하는 PNG 제작 도구와 재생성 방법
 
 ### Silent Letters
 
