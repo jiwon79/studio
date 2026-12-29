@@ -26,7 +26,8 @@ const RELIGHT_FRAMES = 12;
 let connectionLost = false;
 
 function start(renderer: WindowLemonsRenderer, touch: boolean) {
-  const { pose, options } = renderer;
+  const { motion, options } = renderer;
+  const { pose } = motion;
   const pointers = new Map<number, { x: number; y: number }>();
 
   // ───────── 화면 크기
@@ -52,12 +53,11 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
   let anchoredAt = 0;
   let ringTimer = 0;
 
-  function zoomTo(zoom: number, x: number, y: number, surface?: Vector3) {
+  function zoomTo(zoom: number, x: number, y: number) {
     if (zoom < pose.zoom) {
       // 한 번의 확대 동작이 이어지는 동안에는 처음 짚은 점을 붙잡는다.
       const now = performance.now();
-      if (surface) anchor = surface;
-      else if (!anchor || now - anchoredAt > 350) anchor = pickAt(x, y);
+      if (!anchor || now - anchoredAt > 350) anchor = pickAt(x, y);
       anchoredAt = now;
       zoomPose(pose, zoom, anchor, renderer.aspect);
       if (anchor) renderer.focusOn(anchor);
@@ -112,7 +112,10 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       const distance = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinchDistance) zoomTo(pose.zoom * pinchDistance / distance, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      if (pinchDistance) {
+        motion.takeOver(true);
+        zoomTo(pose.zoom * pinchDistance / distance, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      }
       pinchDistance = distance;
     }
   });
@@ -121,7 +124,10 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
     if (event.type === 'pointerup' && tapStart) {
       const point = focusAt(event.clientX, event.clientY);
       if (point && event.timeStamp - lastTap < 350) {
-        zoomTo(pose.zoom * 0.35, event.clientX, event.clientY, point);
+        const closer = { ...pose };
+        zoomPose(closer, pose.zoom * 0.35, point, renderer.aspect);
+        motion.flyTo(closer);
+        syncCloseUp();
         lastTap = 0;
       } else {
         lastTap = event.timeStamp;
@@ -138,13 +144,14 @@ function start(renderer: WindowLemonsRenderer, touch: boolean) {
     event.preventDefault();
     // 트랙패드 핀치는 ctrlKey가 켜진 wheel로 들어오고 deltaY가 훨씬 작다.
     const speed = event.ctrlKey ? 0.008 : 0.0018;
+    motion.takeOver(event.ctrlKey);
     zoomTo(pose.zoom * Math.exp(clamp(event.deltaY, -120, 120) * speed), event.clientX, event.clientY);
   }, { passive: false });
 
   // ───────── 버튼
   closeUp.addEventListener('click', () => {
     const reset = zoomedIn();
-    Object.assign(pose, reset ? HOME_POSE : lemonCloseUp(renderer.aspect));
+    motion.flyTo(reset ? HOME_POSE : lemonCloseUp(renderer.aspect));
     renderer.focusOn(reset ? homeTarget(renderer.aspect) : LEMON_POINT);
     syncCloseUp();
   });

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { CameraMotion } from './camera-motion';
 import { createBranchGeometry, createObjectShell } from './geometry';
 import { shaders } from './shaders';
-import { HOME_POSE, POSE_KEYS, clamp, halton, homeTarget, placeCamera, type Camera, type Pose } from './view';
+import { clamp, halton, homeTarget, placeCamera, type Camera } from './view';
 
 export const WEATHER = {
   afternoon: { sun: [34, 23, 11.5], sky: [1.9, 2.3, 3], room: [0.42, 0.33, 0.24], height: 0.5, radius: 0.0115, exposure: 1.08 },
@@ -84,8 +85,8 @@ const half = (size: number) => (size + 1) >> 1;
  * 멈추면 매 프레임 어긋난 표본을 쌓아 정답에 다가가고, 움직이면 지난 화면을 옮겨 와 재사용한다.
  */
 export class WindowLemonsRenderer {
-  /** 카메라가 향해 가는 목표. 실제 카메라는 부드럽게 따라간다. */
-  readonly pose: Pose = { ...HOME_POSE };
+  /** 조작한 구도와, 그것을 부드럽게 따라가는 실제 카메라 */
+  readonly motion = new CameraMotion();
   readonly options: SceneOptions = { weather: 'afternoon', sun: 0.45, view: 'final', polygons: false };
   readonly triangleCount: number;
 
@@ -289,7 +290,6 @@ export class WindowLemonsRenderer {
   private height = 0;
 
   // ───────── 프레임 사이에 이어지는 상태
-  private readonly current: Pose = { ...HOME_POSE };
   private readonly focus = new THREE.Vector3();
   private readonly focusTarget = new THREE.Vector3();
   private readonly previousResolution = new THREE.Vector2(2, 2);
@@ -397,7 +397,7 @@ export class WindowLemonsRenderer {
     this.renderer.readRenderTargetPixels(this.picked, 0, 0, 1, 1, pixel);
     const distance = THREE.DataUtils.fromHalfFloat(pixel[0]) + this.light.uDepthOrigin.value;
     if (!(distance > 0.02 && distance < 20)) return null;
-    const camera = placeCamera(this.current, this.aspect);
+    const camera = placeCamera(this.motion.current, this.aspect);
     const direction = camera.forward.clone()
       .addScaledVector(camera.right, (x * 2 - 1) * camera.tanX)
       .addScaledVector(camera.up, (1 - y * 2) * camera.tanY)
@@ -410,7 +410,7 @@ export class WindowLemonsRenderer {
     const { internal, options } = this;
     if (!internal) return false;
     const follow = 1 - Math.exp(-seconds * 9);
-    const camera = this.follow(follow);
+    const camera = this.follow(seconds);
     this.followFocus(follow, camera);
     this.followSun(follow);
     if (this.lightChanged) {
@@ -446,17 +446,8 @@ export class WindowLemonsRenderer {
 
   // ───────────────────────── 카메라
 
-  private follow(amount: number): Camera {
-    let changed = false;
-    // 이만큼 남으면 한 번에 붙인다. 가까이서는 각도가 조금만 달라져도 배경이 크게 움직인다.
-    const tolerance = 0.0004 * this.current.zoom;
-    for (const key of POSE_KEYS) {
-      const difference = this.pose[key] - this.current[key];
-      if (Math.abs(difference) > tolerance) this.current[key] += difference * amount;
-      else if (difference) this.current[key] = this.pose[key];
-      else continue;
-      changed = true;
-    }
+  private follow(seconds: number): Camera {
+    const changed = this.motion.update(seconds);
     const wasMoving = this.moving;
     this.moving = changed;
     if (changed) {
@@ -466,7 +457,7 @@ export class WindowLemonsRenderer {
       this.stillFrames = 10;
       this.outputHistory = 4;
     }
-    return placeCamera(this.current, this.aspect);
+    return placeCamera(this.motion.current, this.aspect);
   }
 
   private followFocus(amount: number, camera: Camera) {
