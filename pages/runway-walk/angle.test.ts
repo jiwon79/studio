@@ -3,13 +3,8 @@ import manifest from './assets/quality/manifest.json';
 import schedule from './reference-schedule.json';
 import { directionPhotos } from './direction-photos';
 import { packOrder } from './photo-packs';
-const comparison = vi.hoisted(() => ({ change: undefined as undefined | ((version: 'original' | 'enhanced') => Promise<void>), play: undefined as undefined | ((value: boolean) => void) }));
-vi.mock('./comparison-controls', () => ({ comparisonControls: (change: typeof comparison.change, _playing: boolean, play: typeof comparison.play) => {
-  comparison.change = change; comparison.play = play;
-  return { pending() {}, selected() {}, progress() {}, failed() {}, playback() {} };
-} }));
 
-test('playback starts with the opening direction, streams the rest and survives turns and comparisons', async () => {
+test('playback starts with the opening direction, streams the rest and survives turns and pauses', async () => {
   const handlers = new Map<string, (event: any) => void>();
   const nodes = new Map<string, any>();
   const context = { setTransform() {}, clearRect() {}, save() {}, restore() {}, translate() {}, rotate() {}, scale() {}, drawImage: vi.fn() };
@@ -27,8 +22,7 @@ test('playback starts with the opening direction, streams the rest and survives 
     return { url: `/assets/runway-test-${i}.bin`, length: rows.length,
       entries: rows.map((row, offset) => ({ index: row.index, offset, length: 1 })) };
   });
-  const originals = packs.map(pack => ({ ...pack, url: pack.url.replace('runway-test', 'runway-original') }));
-  vi.stubGlobal('__RUNWAY_PHOTO_PACKS__', { webp: packs, avif: packs.map(pack => ({ ...pack, mime: 'image/avif' })), original: originals });
+  vi.stubGlobal('__RUNWAY_PHOTO_PACKS__', { webp: packs, avif: packs.map(pack => ({ ...pack, mime: 'image/avif' })), original: packs });
   const body = { dataset: { booting: 'true' } };
   vi.stubGlobal('document', { body, hidden: false, querySelector: node, getElementById: (id: string) => node(`#${id}`), addEventListener() {} });
   vi.stubGlobal('window', { addEventListener() {}, setTimeout });
@@ -40,7 +34,7 @@ test('playback starts with the opening direction, streams the rest and survives 
   const openingPacks = packs.filter(pack => pack.entries.some(row => opening.has(row.index))).map(pack => pack.url);
   let release!: () => void;
   const background = new Promise<void>(resolve => { release = resolve; });
-  vi.stubGlobal('fetch', async (url: string) => { requests.push(url); if (!openingPacks.includes(url)) await background; return { ok: true, blob: async () => new Blob([new Uint8Array([...packs, ...originals].find(pack => pack.url === url)!.length)]) }; });
+  vi.stubGlobal('fetch', async (url: string) => { requests.push(url); if (!openingPacks.includes(url)) await background; return { ok: true, blob: async () => new Blob([new Uint8Array(packs.find(pack => pack.url === url)!.length)]) }; });
   vi.stubGlobal('createImageBitmap', async () => ({ width: 640, height: 960, close() {} }));
   async function until(check: () => boolean) {
     for (let i = 0; i < 200; i++) {
@@ -59,7 +53,6 @@ test('playback starts with the opening direction, streams the rest and survives 
     expect(requests.every(url => url.startsWith('/assets/runway-test-') && url.endsWith('.bin'))).toBe(true);
     const canvas = node('#person'), surface = node('#surface');
     expect(surface.attributes['aria-busy']).toBe('false');
-    expect(canvas.dataset.quality).toBe('enhanced');
     expect(canvas.dataset.imageFormat).toBe('avif');
     expect(canvas.width).toBe(640);
     expect(canvas.height).toBe(960);
@@ -105,21 +98,15 @@ test('playback starts with the opening direction, streams the rest and survives 
     expect(canvas.dataset.requestedYaw).toBe('-90');
     expect(requests).toHaveLength(packs.length);
     expect(context.drawImage).toHaveBeenCalled();
-    comparison.play!(false);
-    const snapshot = { frame: canvas.dataset.frameIndex, clock: canvas.dataset.clock, transform: canvas.dataset.photoTransform };
-    await comparison.change!('original');
-    expect(canvas.dataset.quality).toBe('original');
-    expect(canvas.dataset.qualityProvider).toBe('original');
-    expect({ frame: canvas.dataset.frameIndex, clock: canvas.dataset.clock, transform: canvas.dataset.photoTransform }).toEqual(snapshot);
-    const comparedRequests = requests.length;
-    expect(comparedRequests).toBeGreaterThan(packs.length);
-    expect(comparedRequests).toBeLessThan(packs.length + originals.length);
-    await comparison.change!('enhanced');
-    expect(canvas.dataset.quality).toBe('enhanced');
-    expect({ frame: canvas.dataset.frameIndex, clock: canvas.dataset.clock, transform: canvas.dataset.photoTransform }).toEqual(snapshot);
-    expect(requests).toHaveLength(comparedRequests);
-    // A cancelled original request cannot install its pixels after the latest choice.
-    await Promise.all([comparison.change!('original'), comparison.change!('enhanced')]);
-    expect(canvas.dataset.quality).toBe('enhanced');
+    // Space pauses in place and resumes the same walk.
+    const space = () => handlers.get('#surface:keydown')!({ key: ' ', code: 'Space', preventDefault() {} });
+    const pausedClock = canvas.dataset.clock;
+    space();
+    expect(surface.dataset.playing).toBe('false');
+    for (let i = 0; i < 6; i++) { time += 41; nextFrame!(time); }
+    expect(canvas.dataset.clock).toBe(pausedClock);
+    space();
+    for (let i = 0; i < 6; i++) { time += 41; nextFrame!(time); await new Promise(resolve => setTimeout(resolve, 0)); }
+    expect(Number(canvas.dataset.clock)).toBeGreaterThan(Number(pausedClock));
   } finally { release(); vi.unstubAllGlobals(); vi.resetModules(); }
 }, 30000);
