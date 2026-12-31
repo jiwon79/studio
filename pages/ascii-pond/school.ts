@@ -117,16 +117,33 @@ export function createSchool(ctx: SchoolContext, pointerState: PointerState) {
       let dx = Math.cos(a);
       let dy = Math.sin(a);
       const wander = Math.sin(t * (0.21 + 0.2 * rnd(i * 2.1)) + i * 1.7) * 0.8 + Math.sin(t * (0.57 + 0.3 * rnd(i * 4.4)) + i * 4.1) * 0.45;
+      // How startled it is by the pointer, fading with distance.
+      let fright = 0;
+      const fx = x - hx;
+      const fy = y - hy;
+      const d = Math.hypot(fx, fy);
+      if (flee) {
+        const reach = 0.42 + len * 0.9;
+        if (d < reach) {
+          const proximity = 1 - d / reach;
+          fright = proximity * (0.6 + 0.4 * proximity);
+        }
+      }
       // Keep to the pond: turn back from the edges.
       // Look ahead by one turning radius, including the rendered axis stretch.
       // Start a continuous turn before fins reach the edge; never reflect velocity.
       const lookAhead = 0.25;
+      const smooth = (n: number) => { const t = Math.max(0, Math.min(1, n)); return t * t * (3 - 2 * t); };
       const pressure = (p: number, extent: number, margin: number) => {
-        const smooth = (n: number) => { const t = Math.max(0, Math.min(1, n)); return t * t * (3 - 2 * t); };
         return smooth(1 - p / margin) - smooth(1 - (extent - p) / margin);
       };
-      const marginX = Math.min(aspect * 0.48, 0.018 + len * 1.1 * stretchX[i]);
-      const marginY = Math.min(0.48, 0.018 + len * 1.1 * stretchY[i]);
+      // An enlarged fish turns early, so its margins can cover most of the pond.
+      // Once startled it dares as close to the edge as a normal fish; otherwise
+      // the edge would cancel its escape almost everywhere.
+      const alarm = smooth(fright / 0.15);
+      const room = (length: number) => 0.018 + 1.1 * (length + (Math.min(length, baseLength) - length) * alarm);
+      const marginX = Math.min(aspect * 0.48, room(len * stretchX[i]));
+      const marginY = Math.min(0.48, room(len * stretchY[i]));
       const ex = pressure(x + dx * v * lookAhead, aspect, marginX);
       const ey = pressure(y + dy * v * lookAhead, 1, marginY);
       const edge = Math.min(1, Math.hypot(ex, ey));
@@ -147,18 +164,9 @@ export function createSchool(ctx: SchoolContext, pointerState: PointerState) {
         }
       }
       // Flee the pointer: turn away and sprint.
-      let fright = 0;
-      if (flee) {
-        const fx = x - hx;
-        const fy = y - hy;
-        const d = Math.hypot(fx, fy);
-        const reach = 0.42 + len * 0.9;
-        if (d < reach) {
-          const proximity = 1 - d / reach;
-          fright = proximity * (0.6 + 0.4 * proximity);
-          dx += (fx / (d + 1e-6)) * fright * 12 * (1 - edge);
-          dy += (fy / (d + 1e-6)) * fright * 12 * (1 - edge);
-        }
+      if (fright > 0) {
+        dx += (fx / (d + 1e-6)) * fright * 12 * (1 - edge);
+        dy += (fy / (d + 1e-6)) * fright * 12 * (1 - edge);
       }
       // Turn towards where it wants to go, no faster than a fish can.
       const want = Math.atan2(dy, dx);

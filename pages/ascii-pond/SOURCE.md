@@ -82,6 +82,8 @@ Double-click disturbances have a broad influence radius and stronger radial
 steering, immediate turning and burst acceleration. A softer distance falloff
 includes fish beyond the old local radius; three ripple rings expand faster
 to match the wider response. Normal cruising remains unchanged.
+While startled, an enlarged fish uses the edge margin of a normal fish. Its own
+size-aware margin can cover most of the pond and would cancel the escape.
 
 Initial positions span more of the viewport, wandering has longer straight
 sections, and a shorter wall look-ahead with a smaller size-aware margin lets
