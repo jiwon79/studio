@@ -98,7 +98,7 @@ function paint(row: AngleFrame, yaw: number) {
   canvas.dataset.cutTick = String(block.before.tick);
   canvas.dataset.clock = String(clock);
   canvas.dataset.imageFormat = photographs.format;
-  canvas.dataset.gptRestored = String(!['original', 'sharpened'].includes(photographs.provider(index)));
+  canvas.dataset.gptRestored = String(photographs.provider(index) !== 'sharpened');
   canvas.dataset.qualityProvider = photographs.provider(index);
   canvas.dataset.decodedPhotos = String(photographs.decoded);
   canvas.dataset.bufferedFrames = String(upcoming.reduce((sum,cut)=>sum+cut.count,0));
