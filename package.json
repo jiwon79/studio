@@ -2,6 +2,7 @@
   "name": "jiiwon-studio",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.28.0",
   "scripts": {
     "dev": "vite",
     "generate:line-pull-texture": "node scripts/generate-line-pull-texture.mjs",
@@ -34,9 +35,14 @@
     "playwright": "^1.59.1",
     "svg-path-properties": "^2.0.2",
     "typescript": "^5.4.0",
-    "vite": "^8.1.6",
+    "vite": "^8.1.7",
     "vite-plugin-static-copy": "^4.0.1",
-    "vitest": "^5.0.0",
-    "wrangler": "^4.127.1"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "miniflare>ws": "^8.23.4"
+    }
   }
 }
