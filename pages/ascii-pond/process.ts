@@ -1,10 +1,10 @@
 export const PROCESS_STEPS = [
-  { id: 'motion', label: '01 경로' },
-  { id: 'spine', label: '02 척추' },
-  { id: 'body', label: '03 형태' },
-  { id: 'pixels', label: '04 픽셀' },
-  { id: 'ascii', label: '05 문자' },
-  { id: 'depth', label: '06 수심' },
+  { id: 'motion', label: '01 Path' },
+  { id: 'spine', label: '02 Spine' },
+  { id: 'body', label: '03 Body' },
+  { id: 'pixels', label: '04 Pixels' },
+  { id: 'ascii', label: '05 Characters' },
+  { id: 'depth', label: '06 Depth' },
 ] as const;
 export type ProcessStage = typeof PROCESS_STEPS[number]['id'];
 export function isProcessStage(value: string | null): value is ProcessStage {
