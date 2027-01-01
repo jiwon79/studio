@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Behind Glass 공유 이미지 합성</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #161616; color: #f4f2ec; font-family: system-ui, sans-serif; }
+    main { max-width: 1200px; margin: auto; }
+    h1 { font-size: 22px; margin: 0 0 12px; }
+    p { color: #c5c2bc; line-height: 1.6; }
+    canvas { display: block; width: 100%; height: auto; border: 1px solid #353535; }
+    iframe { display: block; margin-top: 16px; border: 0; }
+    button { border: 0; border-radius: 6px; padding: 12px 20px; background: #f4f2ec; color: #111; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Behind Glass 공유 이미지 합성</h1>
+    <p>실제 작품에서 한 사람을 집어 옮기다가 멈추고, 그 캔버스에 선택 표시와 작품명만 합성합니다. 생성형 이미지나 JPEG 중간 파일은 사용하지 않습니다.</p>
+    <canvas id="preview" width="1200" height="630" role="img" aria-label="뿌연 유리 너머로 걷는 사람들 중 한 명을 파란 모서리로 선택해 옮기는 장면과 왼쪽 위 Behind Glass 작품명"></canvas>
+    <p id="status" role="status">작품과 Pretendard를 불러오는 중…</p>
+    <button id="download" disabled>PNG 다운로드</button>
+    <p>저장 위치: <code>pages/behind-glass/assets/og-image.png</code></p>
+    <iframe id="artwork" title="장면을 만드는 작품"></iframe>
+  </main>
+  <script type="module">
+    import { card, drawTitle, enableDownload, loadTitleFont, openArtwork } from './social-image-stage.mjs';
+
+    // `person` is picked up after `walk` seconds and carried to `target` (card pixels) in `carry` seconds.
+    const socialImage = { title: 'Behind Glass', walk: 1.2, person: 1, target: { x: 960, y: 430 }, carry: .6, hold: .05 };
+    const status = document.querySelector('#status');
+
+    function carryPerson(artwork) {
+      const { page, pixelRatio, advance, pointer } = artwork;
+      const { walk, person, target, carry, hold } = socialImage;
+      advance(walk, 20);
+      const button = page.querySelectorAll('.person')[person];
+      const box = button.getBoundingClientRect();
+      const from = { x: box.x + box.width / 2, y: box.y + box.height * .6 };
+      const to = { x: target.x / pixelRatio, y: target.y / pixelRatio };
+      pointer(button, 'pointerdown', from.x, from.y);
+      const frames = Math.round(carry * 60);
+      for (let i = 1; i <= frames; i++) {
+        const k = i / frames, eased = k * k * (3 - 2 * k);
+        pointer(button, 'pointermove', from.x + (to.x - from.x) * eased, from.y + (to.y - from.y) * eased);
+        advance(1 / 60);
+      }
+      advance(hold);
+    }
+
+    try {
+      const [artwork] = await Promise.all([
+        openArtwork(document.querySelector('#artwork'), '/pages/behind-glass/index.html', 1.5), loadTitleFont(),
+      ]);
+      carryPerson(artwork);
+      const marks = artwork.page.querySelector('.selection path');
+      if (!marks?.getAttribute('d')) throw new Error('작품에 파란 모서리 선택 표시가 없습니다.');
+      const canvas = document.querySelector('#preview');
+      const context = canvas.getContext('2d');
+      context.drawImage(artwork.canvas, 0, 0);
+      context.save();
+      context.scale(artwork.pixelRatio, artwork.pixelRatio);
+      const style = artwork.page.defaultView.getComputedStyle(marks);
+      context.strokeStyle = style.stroke;
+      context.lineWidth = parseFloat(style.strokeWidth);
+      context.stroke(new Path2D(marks.getAttribute('d')));
+      context.restore();
+      drawTitle(context, socialImage.title, '#161616');
+      status.textContent = `${card.width} × ${card.height} PNG 준비 완료 · ${socialImage.title}`;
+      enableDownload(document.querySelector('#download'), canvas, 'behind-glass-og-image.png');
+    } catch (error) {
+      status.textContent = `이미지 합성 실패: ${error.message}`;
+    }
+  </script>
+</body>
+</html>

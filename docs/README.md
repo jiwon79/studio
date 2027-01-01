@@ -31,6 +31,10 @@ docs/
 
 ## Artworks
 
+### Behind Glass
+
+- [`social-share-image.md`](./artworks/behind-glass/social-share-image.md) - 실제 작품에서 사람을 집어 옮기는 장면에 Behind Glass 제목을 합성하는 PNG 제작 도구와 재생성 방법
+
 ### Cursive
 
 - [`architecture.md`](./artworks/cursive/architecture.md) - 저작 획·샘플 경로·재생 일정의 용어와 SVG 필기, 로프, 파일 출력의 현재 구조
