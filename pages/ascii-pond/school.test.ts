@@ -188,6 +188,32 @@ test('a fixed double-click impulse scatters fish beyond the old local radius', (
   expect(distance(startled)).toBeGreaterThan(distance(normal) + 0.08);
 });
 
+test('an enlarged fish flees a double-click near the edge and comes back to the pond', () => {
+  // Heading right in the right half: its own turning margin used to cancel the escape.
+  for (const [x, y] of [[1, 0.5], [1, 0.75], [1.2, 0.5], [1.3, 0.3]]) {
+    const peaks = [false, true].map(startled => {
+      const p = pond();
+      for (let i = 0; i < MAX_FISH; i++) p.school.removeFish(i);
+      const id = p.school.addFish(x, y, 0, 1.5);
+      for (const axis of ['x', 'y'] as const) p.school.resizeAxis(id, [x, y], axis, 1.75);
+      p.pointer.target = [(x - 0.3) / 1.6, y - 0.1];
+      let peak = 0;
+      for (let step = 1; step <= 900; step++) {
+        p.pointer.over = startled && step <= 90;
+        p.school.frame(step / 60);
+        if (step <= 90) peak = Math.max(peak, p.school.capture().state[id * 4 + 1]);
+      }
+      const [headX, headY] = p.output.uSpine.subarray(id * 20);
+      expect(headX).toBeGreaterThan(0);
+      expect(headX).toBeLessThan(1.6);
+      expect(headY).toBeGreaterThan(0);
+      expect(headY).toBeLessThan(1);
+      return peak;
+    });
+    expect(peaks[1], `head at ${x}, ${y}`).toBeGreaterThan(peaks[0] * 1.5);
+  }
+});
+
 test('process paths expose the chronological trail and follow editor transforms', () => {
   const p = pond();
   p.school.frame(6);
