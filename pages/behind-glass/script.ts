@@ -44,7 +44,7 @@ const walkers = [
   { x: .92, y: .15, angle: .40, period: 1.17, phase: .91, size: 1.04 },
 ];
 
-const names = ['집으로 가는 사람', '소개팅하러 가는 사람', '퇴근하는 사람', '그냥 걷는 사람', '뛰어가는 사람', '편의점 가는 사람'];
+const names = ['the person heading home', 'the person on the way to a blind date', 'the person leaving work', 'the person out for a walk', 'the person running', 'the person going to the corner store'];
 const people = document.querySelector<HTMLDivElement>('.people')!;
 const selectionPath = document.querySelector<SVGPathElement>('.selection path')!;
 const walkerTimes = walkers.map(() => elapsed);
@@ -66,7 +66,7 @@ const personButtons = walkers.map((_, index) => {
   const target = document.createElement('button');
   target.type = 'button';
   target.className = 'person';
-  target.setAttribute('aria-label', `${names[index]} 멈추기`);
+  target.setAttribute('aria-label', `Stop ${names[index]}`);
   target.setAttribute('aria-pressed', 'false');
   target.addEventListener('pointerdown', event => {
     if ((!debugMode && debug.stage !== 'interact') || !event.isPrimary || event.button !== 0 || drag) return;
@@ -319,7 +319,7 @@ function renderWalker(walker: typeof walkers[number], index: number) {
       debugCtx.save(); debugCtx.translate(x, y); debugCtx.scale(scale, scale);
       debugCtx.strokeStyle = side < 0 ? '#b66b41' : '#326fb0'; debugCtx.fillStyle = debugCtx.strokeStyle;
       debugCtx.lineWidth = 1.4 / scale; debugCtx.beginPath(); debugCtx.moveTo(hip.x, hip.y); debugCtx.lineTo(knee.x, knee.y); debugCtx.lineTo(ankle.x, ankle.y); debugCtx.lineTo(contact.x, contact.y); debugCtx.stroke();
-      for (const [name, p] of [['골반',hip],['무릎',knee],['발목',ankle]] as const) {
+      for (const [name, p] of [['Hip',hip],['Knee',knee],['Ankle',ankle]] as const) {
         debugCtx.beginPath(); debugCtx.arc(p.x,p.y,3/scale,0,Math.PI*2); debugCtx.fill();
         debugCtx.font = `${10/scale}px sans-serif`; debugCtx.fillText(name,p.x+5/scale,p.y-5/scale);
       }
@@ -345,7 +345,7 @@ function renderWalker(walker: typeof walkers[number], index: number) {
       debugCtx.fillRect(left,top,targetWidth,targetHeight); debugCtx.strokeRect(left,top,targetWidth,targetHeight);
       debugCtx.font = '11px sans-serif'; debugCtx.fillStyle = '#16737c';
       debugCtx.fillText(`#${index+1} · ${Math.round(targetWidth)}×${Math.round(targetHeight)} px`,left,top-7);
-      debugCtx.fillText(`속도 ${Math.round(walking*100)}% · 들림 ${Math.round(dragLifts[index]*100)}%`,left,top+14);
+      debugCtx.fillText(`Speed ${Math.round(walking*100)}% · Lift ${Math.round(dragLifts[index]*100)}%`,left,top+14);
     }
     if (debug.origins) {
       debugCtx.strokeStyle='#829349'; debugCtx.beginPath(); debugCtx.arc(x,y,5,0,Math.PI*2); debugCtx.moveTo(x,y); debugCtx.lineTo(x+sin*28,y-cos*28); debugCtx.stroke();
@@ -431,7 +431,7 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) { previous = performance.now(); frame = requestAnimationFrame(tick); }
 });
 if (debugMode) {
-  const gui = new GUI({ title: 'Behind Glass · 디버그', width: 290 });
+  const gui = new GUI({ title: 'Behind Glass · Debug', width: 290 });
   const playback = { playing: !paused, time: elapsed, nextFrame: () => {
     paused = true; playback.playing = false;
     elapsed += 1/60; walkerTimes.forEach((t,i) => { walkerTimes[i] = t+1/60; }); render();
@@ -441,35 +441,35 @@ if (debugMode) {
     dragOffsets.forEach((p,i) => { p.x=0;p.y=0;previousDragOffsets[i]={x:0,y:0};dragSways[i]={x:0,y:0,vx:0,vy:0};personButtons[i].classList.remove('dragging'); }); render();
   } };
   debugPlayback = playback;
-  const motion = gui.addFolder('재생 · 시점');
-  motion.add(playback,'playing').name('재생').listen().onChange((value: boolean) => { paused = !value; });
-  motion.add(settings,'speed',.1,2,.05).name('재생 속도');
-  motion.add(playback,'time',0,20,.01).name('시간 탐색 (초)').listen().onChange((time: number) => {
+  const motion = gui.addFolder('Playback');
+  motion.add(playback,'playing').name('Play').listen().onChange((value: boolean) => { paused = !value; });
+  motion.add(settings,'speed',.1,2,.05).name('Speed');
+  motion.add(playback,'time',0,20,.01).name('Time (s)').listen().onChange((time: number) => {
     paused=true;playback.playing=false;elapsed=time;walkerTimes.fill(time);render();
   });
-  motion.add(playback,'nextFrame').name('한 프레임 진행');
-  motion.add(playback,'reset').name('배치 초기화');
-  motion.add(debug,'solo',{'전체':-1,'1 · 집으로':0,'2 · 소개팅':1,'3 · 퇴근':2,'4 · 산책':3,'5 · 달리기':4,'6 · 편의점':5}).name('한 사람 보기').onChange((i: number) => { if(i>=settings.people)settings.people=i+1;render(); });
-  const guides = gui.addFolder('디버그 표시');
-  guides.add(debug,'joints').name('골반 · 무릎 · 발목').listen().onChange(render);
-  guides.add(debug,'touch').name('실제 터치 영역').listen().onChange(render);
-  guides.add(debug,'soles').name('발 중심점').listen().onChange(render);
-  guides.add(debug,'origins').name('이동 기준점 · 방향').onChange(render);
-  guides.add(debug,'hitScale',.6,2,.05).name('터치 영역 배율').onChange(render);
-  const drawing = gui.addFolder('렌더링 레이어');
-  drawing.add(debug,'far').name('뒤쪽 실루엣').listen().onChange(render);
-  drawing.add(debug,'legs').name('다리').listen().onChange(render);
-  drawing.add(debug,'feet').name('발').listen().onChange(render);
-  drawing.add(debug,'glass').name('유리 블러').listen().onChange(render);
-  drawing.add(settings,'blur',0,2,.05).name('블러 강도').onChange(render);
-  drawing.add(settings,'scale',.5,1.8,.05).name('사람 크기').onChange(render);
-  drawing.add(settings,'people',1,6,1).name('인원').listen().onChange(render);
+  motion.add(playback,'nextFrame').name('Next frame');
+  motion.add(playback,'reset').name('Reset people');
+  motion.add(debug,'solo',{'Everyone':-1,'1 · Heading home':0,'2 · Blind date':1,'3 · Leaving work':2,'4 · Out for a walk':3,'5 · Running':4,'6 · Corner store':5}).name('Show only').onChange((i: number) => { if(i>=settings.people)settings.people=i+1;render(); });
+  const guides = gui.addFolder('Guides');
+  guides.add(debug,'joints').name('Hip · knee · ankle').listen().onChange(render);
+  guides.add(debug,'touch').name('Touch areas').listen().onChange(render);
+  guides.add(debug,'soles').name('Foot centers').listen().onChange(render);
+  guides.add(debug,'origins').name('Origin · direction').onChange(render);
+  guides.add(debug,'hitScale',.6,2,.05).name('Touch area scale').onChange(render);
+  const drawing = gui.addFolder('Layers');
+  drawing.add(debug,'far').name('Back silhouette').listen().onChange(render);
+  drawing.add(debug,'legs').name('Legs').listen().onChange(render);
+  drawing.add(debug,'feet').name('Feet').listen().onChange(render);
+  drawing.add(debug,'glass').name('Glass blur').listen().onChange(render);
+  drawing.add(settings,'blur',0,2,.05).name('Blur amount').onChange(render);
+  drawing.add(settings,'scale',.5,1.8,.05).name('Person size').onChange(render);
+  drawing.add(settings,'people',1,6,1).name('People').listen().onChange(render);
 }
 resize();
 createStepper({
   steps: PROCESS_STEPS,
   initialStep: 'interact',
-  ariaLabel: '유리 너머 사람들 제작 단계',
+  ariaLabel: 'Making-of steps',
   onChange: (stage) => {
     debug.stage = stage;
     personButtons.forEach(button => { button.disabled = stage !== 'interact' && !debugMode; });
