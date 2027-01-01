@@ -31,6 +31,10 @@ docs/
 
 ## Artworks
 
+### ASCII Pond
+
+- [`social-share-image.md`](./artworks/ascii-pond/social-share-image.md) - 실제 연못에 큰 잉어를 그려 선택한 장면에 ASCII Pond 제목을 합성하는 PNG 제작 도구와 재생성 방법
+
 ### Behind Glass
 
 - [`social-share-image.md`](./artworks/behind-glass/social-share-image.md) - 실제 작품에서 사람을 집어 옮기는 장면에 Behind Glass 제목을 합성하는 PNG 제작 도구와 재생성 방법

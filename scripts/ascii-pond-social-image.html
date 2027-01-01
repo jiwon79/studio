@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Pond 공유 이미지 합성</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #161616; color: #f4f2ec; font-family: system-ui, sans-serif; }
+    main { max-width: 1200px; margin: auto; }
+    h1 { font-size: 22px; margin: 0 0 12px; }
+    p { color: #c5c2bc; line-height: 1.6; }
+    canvas { display: block; width: 100%; height: auto; border: 1px solid #353535; }
+    iframe { display: block; margin-top: 16px; border: 0; }
+    button { border: 0; border-radius: 6px; padding: 12px 20px; background: #f4f2ec; color: #111; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ASCII Pond 공유 이미지 합성</h1>
+    <p>실제 작품에 큰 잉어를 그려 넣고 선택해 옮긴 뒤 멈추고, 그 캔버스에 선택 상자와 작품명만 합성합니다. 생성형 이미지나 JPEG 중간 파일은 사용하지 않습니다.</p>
+    <canvas id="preview" width="1200" height="630" role="img" aria-label="파란 연못에서 아스키 글자로 그려진 큰 잉어를 선택한 장면과 왼쪽 위 ASCII Pond 작품명"></canvas>
+    <p id="status" role="status">작품과 Pretendard를 불러오는 중…</p>
+    <button id="download" disabled>PNG 다운로드</button>
+    <p>저장 위치: <code>pages/ascii-pond/assets/og-image.png</code></p>
+    <iframe id="artwork" title="장면을 만드는 작품"></iframe>
+  </main>
+  <script type="module">
+    import { card, drawTitle, enableDownload, loadTitleFont, openArtwork } from './social-image-stage.mjs';
+
+    // A koi `length` long is drawn at `center` after `wait` seconds, swims for `swim` seconds,
+    // and is then dragged by `drag`. Lengths and places are in card pixels.
+    const socialImage = { title: 'ASCII Pond', wait: 8.5, center: { x: 520, y: 300 }, length: 520, angle: -10, swim: 1.2, drag: { x: 46, y: 20 } };
+    const status = document.querySelector('#status');
+
+    /** Draw the koi with one closed stroke, as a visitor would. */
+    function sketchKoi({ canvas, pixelRatio, pointer }) {
+      const { center, length, angle } = socialImage;
+      const tilt = angle * Math.PI / 180;
+      const at = turn => {
+        const x = Math.cos(turn * Math.PI * 2) * length / 2, y = Math.sin(turn * Math.PI * 2) * length * .16;
+        return [(center.x + x * Math.cos(tilt) - y * Math.sin(tilt)) / pixelRatio, (center.y + x * Math.sin(tilt) + y * Math.cos(tilt)) / pixelRatio];
+      };
+      pointer(canvas, 'pointerdown', ...at(0));
+      for (let i = 1; i < 50; i++) pointer(canvas, 'pointermove', ...at(i / 50));
+      pointer(canvas, 'pointerup', ...at(49 / 50));
+    }
+
+    function dragKoi({ page, canvas, pixelRatio, advance, pointer }) {
+      const { center, length, drag } = socialImage;
+      const x = center.x / pixelRatio, y = center.y / pixelRatio;
+      pointer(canvas, 'pointerdown', x, y);
+      const box = page.querySelector('.selection').getBoundingClientRect();
+      if (box.width * pixelRatio < length * .8) throw new Error('그려 넣은 잉어가 선택되지 않았습니다.');
+      pointer(canvas, 'pointermove', x + drag.x / pixelRatio, y + drag.y / pixelRatio);
+      advance(1 / 60);
+    }
+
+    /** The selection box, handles and size label from style.css, which sit above the canvas as HTML. */
+    function drawSelection(context, { page, pixelRatio }) {
+      context.save();
+      context.scale(pixelRatio, pixelRatio);
+      const box = page.querySelector('.selection').getBoundingClientRect();
+      const frame = (inset, color) => {
+        context.strokeStyle = color;
+        context.lineWidth = 1;
+        context.strokeRect(box.x + inset, box.y + inset, box.width - inset * 2, box.height - inset * 2);
+      };
+      frame(-.5, '#1339b977');
+      frame(.5, '#fff');
+      page.querySelectorAll('.selection button').forEach(button => {
+        const handle = button.getBoundingClientRect();
+        const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
+        context.fillStyle = '#214fc8'; context.fillRect(x - 4.5, y - 4.5, 9, 9);
+        context.fillStyle = '#fff'; context.fillRect(x - 3.5, y - 3.5, 7, 7);
+      });
+      const label = page.querySelector('.selection-size');
+      const size = label.getBoundingClientRect();
+      context.fillStyle = '#edf4ff';
+      context.beginPath(); context.roundRect(size.x, size.y, size.width, size.height, 4); context.fill();
+      context.font = '10px ui-monospace, monospace';
+      context.fillStyle = '#1642cd';
+      context.textAlign = 'center'; context.textBaseline = 'middle';
+      context.fillText(label.textContent, size.x + size.width / 2, size.y + size.height / 2);
+      context.restore();
+    }
+
+    try {
+      const [artwork] = await Promise.all([
+        openArtwork(document.querySelector('#artwork'), '/pages/ascii-pond/index.html', 1.5), loadTitleFont(),
+      ]);
+      artwork.advance(socialImage.wait, 20);
+      sketchKoi(artwork);
+      artwork.advance(socialImage.swim, 20);
+      dragKoi(artwork);
+      // Copy before the browser shows the frame: WebGL clears its canvas afterwards.
+      const canvas = document.querySelector('#preview');
+      const context = canvas.getContext('2d');
+      context.drawImage(artwork.canvas, 0, 0);
+      drawSelection(context, artwork);
+      drawTitle(context, socialImage.title, '#f3f7ff');
+      status.textContent = `${card.width} × ${card.height} PNG 준비 완료 · ${socialImage.title}`;
+      enableDownload(document.querySelector('#download'), canvas, 'ascii-pond-og-image.png');
+    } catch (error) {
+      status.textContent = `이미지 합성 실패: ${error.message}`;
+    }
+  </script>
+</body>
+</html>
