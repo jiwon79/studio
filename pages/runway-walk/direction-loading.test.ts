@@ -14,7 +14,7 @@ let requests: string[], offline: Set<string>;
 
 beforeEach(() => {
   requests = []; offline = new Set();
-  vi.stubGlobal('__RUNWAY_PHOTO_PACKS__', { webp: packs, avif: packs, original: packs });
+  vi.stubGlobal('__RUNWAY_PHOTO_PACKS__', { webp: packs, avif: packs });
   vi.stubGlobal('createImageBitmap', async () => ({ close() {} }));
   vi.stubGlobal('window', { setTimeout: (callback: () => void) => setTimeout(callback, 0) });
   vi.stubGlobal('fetch', async (url: string) => {

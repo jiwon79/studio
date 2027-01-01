@@ -22,7 +22,7 @@ test('playback starts with the opening direction, streams the rest and survives 
     return { url: `/assets/runway-test-${i}.bin`, length: rows.length,
       entries: rows.map((row, offset) => ({ index: row.index, offset, length: 1 })) };
   });
-  vi.stubGlobal('__RUNWAY_PHOTO_PACKS__', { webp: packs, avif: packs.map(pack => ({ ...pack, mime: 'image/avif' })), original: packs });
+  vi.stubGlobal('__RUNWAY_PHOTO_PACKS__', { webp: packs, avif: packs.map(pack => ({ ...pack, mime: 'image/avif' })) });
   const body = { dataset: { booting: 'true' } };
   vi.stubGlobal('document', { body, hidden: false, querySelector: node, getElementById: (id: string) => node(`#${id}`), addEventListener() {} });
   vi.stubGlobal('window', { addEventListener() {}, setTimeout });
