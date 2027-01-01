@@ -23,6 +23,14 @@ test('link previews get a matching title, description and image', () => {
   }
 });
 
+test('the page, its panel and its share text are in English', () => {
+  expect(html).toContain('<html lang="en">');
+  expect(meta('description')).toBe(meta('og:description'));
+  for (const file of ['index.html', 'script.ts', 'process.ts', 'editor.ts']) {
+    expect(readFileSync(new URL(`./${file}`, import.meta.url), 'utf8'), file).not.toMatch(/[ㄱ-ㅎ가-힣]/);
+  }
+});
+
 test('the share image is a 1200 by 630 PNG', () => {
   const image = readFileSync(new URL('./assets/og-image.png', import.meta.url));
   expect(image.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');

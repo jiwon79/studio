@@ -143,7 +143,7 @@ function start() {
       });
     });
     const count = fish.filter((_, i) => i < school.count && school.enabled(i)).length;
-    const description = `더블클릭한 곳을 피해 헤엄치는 ${{ ascii: '아스키아트', 'low-poly': '로우폴리', spine: '척추 디버그', path: '이동 경로', pixels: '픽셀' }[view]} 잉어 ${count}마리`;
+    const description = `${count} ${{ ascii: 'ASCII', 'low-poly': 'low-poly', spine: 'spine-debug', path: 'swim-path', pixels: 'pixel' }[view]} koi that swim away from where you double-click`;
     if (canvas.getAttribute('aria-label') !== description) canvas.setAttribute('aria-label', description);
     ripples.update(time);
     if (depthEnabled) depthPass.render(renderer, scene, camera, view === 'ascii' ? ascii : undefined);
@@ -203,7 +203,7 @@ function start() {
       const id = school.addFish(footprint.center.x / h + Math.cos(angle) * length * scale * 0.42,
         1 - footprint.center.y / h + Math.sin(angle) * length * scale * 0.42, angle, scale);
       if (id >= 0) depthMotion.startAtSurface(id, time);
-      document.querySelector<HTMLElement>('.editor-status')!.textContent = id < 0 ? '물고기는 최대 64마리까지 만들 수 있어요' : '';
+      document.querySelector<HTMLElement>('.editor-status')!.textContent = id < 0 ? 'The pond holds up to 64 fish.' : '';
       return id;
     },
     translate(id, dx, dy) { school.transform(id, [0, 0], 1, dx / canvas.clientHeight, -dy / canvas.clientHeight); },
@@ -225,7 +225,7 @@ function start() {
   let syncGui: (() => void) | undefined;
   const stepper = createStepper({
     steps: PROCESS_STEPS, initialStep: stage, keyboard: false, urlParameter: 'stage',
-    ariaLabel: '제작 과정 단계',
+    ariaLabel: 'Making-of steps',
     onChange(id) {
       stage = id;
       syncGui?.(); draw();
@@ -233,26 +233,26 @@ function start() {
   });
   stepper.element.hidden = !settings.process;
   const gui = exposeGuiInDebugMode(new GUI({ title: 'ASCII Pond', width: 232 }));
-  const modeController = gui.add(settings, 'mode', { ASCII: 'ascii', 'Low poly': 'low-poly', '척추 디버그': 'spine' }).name('표현').onChange(() => {
+  const modeController = gui.add(settings, 'mode', { ASCII: 'ascii', 'Low poly': 'low-poly', 'Spine debug': 'spine' }).name('View').onChange(() => {
     syncGui?.();
     const url = new URL(location.href);
     url.searchParams.set('view', settings.mode);
     history.replaceState(null, '', url);
     draw();
   });
-  const styleController = gui.add(settings, 'asciiStyle', { '클래식': 'classic', '도트': 'dots', '라인': 'lines', '코드': 'code', '블록': 'blocks' }).name('ASCII 스타일').onChange(() => {
+  const styleController = gui.add(settings, 'asciiStyle', { Classic: 'classic', Dots: 'dots', Lines: 'lines', Code: 'code', Blocks: 'blocks' }).name('ASCII style').onChange(() => {
     ascii.setStyle(settings.asciiStyle);
     const url = new URL(location.href);
     url.searchParams.set('style', settings.asciiStyle);
     history.replaceState(null, '', url);
     draw();
   });
-  const bodyController = gui.add(settings, 'body').name('몸체 겹쳐 보기').onChange(() => draw());
+  const bodyController = gui.add(settings, 'body').name('Show body').onChange(() => draw());
   styleController.show(settings.mode === 'ascii');
   bodyController.show(settings.mode === 'spine');
-  const depthController = gui.add(settings, 'depth').name('수심 효과').onChange(() => draw());
-  const pauseController = gui.add(settings, 'paused').name('일시정지').onChange(() => { last = 0; accumulator = 0; draw(); });
-  gui.add(settings, 'process').name('제작 과정').onChange(() => {
+  const depthController = gui.add(settings, 'depth').name('Depth').onChange(() => draw());
+  const pauseController = gui.add(settings, 'paused').name('Pause').onChange(() => { last = 0; accumulator = 0; draw(); });
+  gui.add(settings, 'process').name('Making of').onChange(() => {
     stepper.element.hidden = !settings.process;
     const url = new URL(location.href);
     if (settings.process) { url.searchParams.set('process', '1'); url.searchParams.set('stage', stage); }
