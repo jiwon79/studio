@@ -1,8 +1,8 @@
 import { createStepper } from '../../common/stepper';
 import { PROCESS_STEPS, stageLayers, type ProcessStage } from './process-stages';
-import { settleSpeed, STOP_RESPONSE } from './settling';
+import { settleSpeed } from './settling';
 import { advanceSway } from './drag-physics';
-import { positionBelowFeet } from './layout';
+import { advanceMarks, drawMarks, emptyBox, includePoint, type Box, type SelectionMarks } from './selection';
 import { biomechanicalLeg, BIOMECHANICAL_STRIDE } from './biomechanics';
 import GUI from 'lil-gui';
 import './style.css';
@@ -44,23 +44,14 @@ const walkers = [
   { x: .92, y: .15, angle: .40, period: 1.17, phase: .91, size: 1.04 },
 ];
 
-const stories = [
-  { destination: '집으로 가는 사람', thought: '집에 가면 바로 누워야지.' },
-  { destination: '소개팅하러 가는 사람', thought: '만나면 무슨 말부터 하지.' },
-  { destination: '퇴근하는 사람', thought: '내일 일은 내일 생각하자.' },
-  { destination: '그냥 걷는 사람', thought: '목적지가 없어도 걷는 건 좋다.' },
-  { destination: '뛰어가는 사람', thought: '아직 늦지 않았을 거야.' },
-  { destination: '편의점 가는 사람', thought: '아이스크림만 사서 나와야지.' },
-];
+const names = ['집으로 가는 사람', '소개팅하러 가는 사람', '퇴근하는 사람', '그냥 걷는 사람', '뛰어가는 사람', '편의점 가는 사람'];
 const people = document.querySelector<HTMLDivElement>('.people')!;
-const thought = document.querySelector<HTMLElement>('.thought')!;
-const destination = document.querySelector<HTMLElement>('.destination')!;
-const sentence = document.querySelector<HTMLElement>('.sentence')!;
-const closeThought = document.querySelector<HTMLButtonElement>('.thought-close')!;
+const selectionPath = document.querySelector<SVGPathElement>('.selection path')!;
 const walkerTimes = walkers.map(() => elapsed);
 const walkerSpeeds = walkers.map(() => 1);
 const anchors: { x: number; y: number; scale: number }[] = [];
-const footAnchors: { x: number; y: number }[] = [];
+/** Drawn legs and soles of each person, relative to their ground point. */
+const outlines: Box[] = [];
 let holdTimer = 0;
 const dragOffsets = walkers.map(() => ({ x: 0, y: 0 }));
 const dragLifts = walkers.map(() => 0);
@@ -69,14 +60,14 @@ const previousDragOffsets = walkers.map(() => ({ x: 0, y: 0 }));
 let drag: { index: number; pointer: number; x: number; y: number; anchorX: number; anchorY: number; offsetX: number; offsetY: number; active: boolean } | null = null;
 let suppressClickUntil = 0;
 let selected = -1;
-let needsThoughtPlacement = false;
 let selectionRemaining = 0;
+const marks: SelectionMarks = { index: -1, shown: 0, box: null };
 const personButtons = walkers.map((_, index) => {
   const target = document.createElement('button');
   target.type = 'button';
   target.className = 'person';
-  target.setAttribute('aria-label', `${stories[index].destination}의 생각 보기`);
-  target.setAttribute('aria-expanded', 'false');
+  target.setAttribute('aria-label', `${names[index]} 멈추기`);
+  target.setAttribute('aria-pressed', 'false');
   target.addEventListener('pointerdown', event => {
     if ((!debugMode && debug.stage !== 'interact') || !event.isPrimary || event.button !== 0 || drag) return;
     const anchor = anchors[index];
@@ -84,7 +75,7 @@ const personButtons = walkers.map((_, index) => {
     target.setPointerCapture(event.pointerId);
     holdTimer = window.setTimeout(() => {
       if (!drag || drag.index !== index || drag.active) return;
-      drag.active = true; dismissThought(); target.classList.add('dragging');
+      drag.active = true; clearSelection(); target.classList.add('dragging');
       if (paused) { dragLifts[index] = 1; render(); }
     }, 450);
   });
@@ -92,7 +83,7 @@ const personButtons = walkers.map((_, index) => {
     if (!drag || drag.index !== index || drag.pointer !== event.pointerId) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
     if (!drag.active && Math.hypot(dx, dy) < 6) return;
-    if (!drag.active) { drag.active = true; dismissThought(); target.classList.add('dragging'); }
+    if (!drag.active) { drag.active = true; clearSelection(); target.classList.add('dragging'); }
     event.preventDefault();
     const anchor = anchors[index];
     const x = Math.max(40, Math.min(width - 40, drag.anchorX + dx));
@@ -116,14 +107,10 @@ const personButtons = walkers.map((_, index) => {
   target.addEventListener('click', event => {
     if (!debugMode && debug.stage !== 'interact') return;
     if (performance.now() < suppressClickUntil && event.detail !== 0) return;
-    if (selected === index) dismissThought();
+    if (selected === index) clearSelection();
     else {
       selected = index;
-      needsThoughtPlacement = true;
       selectionRemaining = 8;
-      destination.textContent = stories[index].destination;
-      sentence.textContent = stories[index].thought;
-      thought.hidden = false;
       syncSelection();
       render();
     }
@@ -132,43 +119,31 @@ const personButtons = walkers.map((_, index) => {
   return target;
 });
 function syncSelection() {
-  personButtons.forEach((target, i) => target.setAttribute('aria-expanded', String(i === selected)));
+  personButtons.forEach((target, i) => target.setAttribute('aria-pressed', String(i === selected)));
 }
-function dismissThought() {
+function clearSelection() {
   selected = -1;
-  thought.hidden = true;
   syncSelection();
 }
-closeThought.addEventListener('click', dismissThought);
-canvas.addEventListener('click', dismissThought);
+canvas.addEventListener('click', clearSelection);
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && selected >= 0) {
     const target = personButtons[selected];
-    dismissThought();
+    clearSelection();
     target.focus({ preventScroll: true });
   }
 });
 
-function positionThought() {
-  if (selected < 0 || !needsThoughtPlacement) return;
-  const anchor = anchors[selected];
-  if (!anchor) return;
-  const walker = walkers[selected];
-  const remaining = paused ? 0 : walkerSpeeds[selected] / STOP_RESPONSE * settings.speed;
-  const stride = selected === 4 ? RUN_STRIDE : BIOMECHANICAL_STRIDE;
-  const travel = remaining * stride / walker.period * anchor.scale;
-  // Pin the card below the predicted resting soles, without following the brake.
-  const feet = walkerSpeeds[selected] > 0 ? {
-    x: anchor.x + Math.sin(walker.angle) * travel,
-    y: anchor.y - Math.cos(walker.angle) * travel + (Math.abs(Math.cos(walker.angle))*23 + Math.abs(Math.sin(walker.angle))*13)*anchor.scale,
-  } : footAnchors[selected] ?? anchor;
-  const position = positionBelowFeet(feet, thought.offsetWidth, thought.offsetHeight, { width, height });
-  thought.style.transform = `translate(${position.x}px, ${position.y}px)`;
-  needsThoughtPlacement = false;
+/** Blue corners stay on whoever is selected or being carried, then let go. */
+function updateMarks(dt: number) {
+  const index = drag?.active ? drag.index : selected;
+  advanceMarks(marks, index, outlines[index] ?? null, dt, reducedMotion.matches);
+  const drawn = marks.index < 0 ? null : drawMarks(marks, anchors[marks.index]);
+  selectionPath.setAttribute('d', drawn?.path ?? '');
+  selectionPath.style.opacity = String(drawn?.opacity ?? 0);
 }
 
 function resize() {
-  needsThoughtPlacement = true;
   width = innerWidth;
   height = innerHeight;
   pixelRatio = Math.min(devicePixelRatio, 1.5);
@@ -286,7 +261,7 @@ function renderWalker(walker: typeof walkers[number], index: number) {
   const feet = layers[2].context;
   const walking = walkerSpeeds[index];
   const hipHeight = 115 + (pelvisHeight(cycle, gaitKind) - 115) * walking;
-  const footPositions: { x: number; bottom: number }[] = [];
+  const outline = emptyBox();
   for (const side of [-1, 1]) {
     const legCycle = cycle + (side === 1 ? .5 : 0);
     const gait = gaitKind === 'run' ? runningFootPose(legCycle) : footPose(legCycle, STRIDE);
@@ -355,9 +330,13 @@ function renderWalker(walker: typeof walkers[number], index: number) {
       const px = x + contact.x * scale, py = y + contact.y * scale;
       debugCtx.beginPath(); debugCtx.moveTo(px-5,py); debugCtx.lineTo(px+5,py); debugCtx.moveTo(px,py-5); debugCtx.lineTo(px,py+5); debugCtx.stroke(); debugCtx.restore();
     }
-    footPositions.push({ x: contact.x, bottom: contact.y + Math.abs(Math.cos(shoeAngle)) * 23 * Math.cos(pose.roll) + Math.abs(Math.sin(shoeAngle)) * 13 });
+    // The upper thigh fades out, so the outline stops a little above the hip.
+    includePoint(outline, (hip.x + riseX * 14) * scale, (hip.y + riseY * 14) * scale, 15 * scale, 0);
+    includePoint(outline, knee.x * scale, knee.y * scale, 13 * scale, 0);
+    includePoint(outline, ankle.x * scale, ankle.y * scale, 9 * scale, 4 * scale);
+    includePoint(outline, contact.x * scale, contact.y * scale, (Math.abs(Math.sin(shoeAngle)) * 23 + 9) * scale, (Math.abs(Math.cos(shoeAngle)) * 23 + 9) * scale);
   }
-  footAnchors[index] = { x: x + (footPositions[0].x + footPositions[1].x) / 2 * scale, y: y + Math.max(...footPositions.map(p => p.bottom)) * scale };
+  outlines[index] = outline;
   for (const { context: c } of layers) c.restore();
   if (debugCtx) {
     if (debug.touch && !target.hidden) {
@@ -391,7 +370,7 @@ function render() {
     c.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   }
   personButtons.forEach((target, i) => { if (i >= settings.people) target.hidden = true; });
-  if (selected >= settings.people) dismissThought();
+  if (selected >= settings.people) clearSelection();
   const positions = walkers.slice(0, settings.people).map((walker, index) => {
     const scale = sceneScale() * walker.size;
     const stride = index === 4 ? RUN_STRIDE : BIOMECHANICAL_STRIDE;
@@ -413,16 +392,15 @@ function render() {
     ctx.drawImage(layers[i].element, 0, 0, width, height);
   }
   ctx.filter = 'none';
-  positionThought();
 }
 
 function tick(now: number) {
   const dt = Math.min((now - previous) / 1000, .05);
   previous = now;
   if (!document.hidden) {
-    if (selected >= 0 && !thought.matches(':hover, :focus-within') && !personButtons[selected].matches(':focus-visible')) {
+    if (selected >= 0 && !personButtons[selected].matches(':focus-visible')) {
       selectionRemaining -= dt;
-      if (selectionRemaining <= 0) dismissThought();
+      if (selectionRemaining <= 0) clearSelection();
     }
     if (!paused) {
       elapsed += dt * settings.speed;
@@ -441,6 +419,7 @@ function tick(now: number) {
       });
       render();
     }
+    updateMarks(dt);
   }
   frame = requestAnimationFrame(tick);
 }
@@ -457,7 +436,7 @@ if (debugMode) {
     paused = true; playback.playing = false;
     elapsed += 1/60; walkerTimes.forEach((t,i) => { walkerTimes[i] = t+1/60; }); render();
   }, reset: () => {
-    clearTimeout(holdTimer); drag = null; dismissThought();
+    clearTimeout(holdTimer); drag = null; clearSelection();
     elapsed = 1.1; walkerTimes.fill(elapsed); walkerSpeeds.fill(1); dragLifts.fill(0);
     dragOffsets.forEach((p,i) => { p.x=0;p.y=0;previousDragOffsets[i]={x:0,y:0};dragSways[i]={x:0,y:0,vx:0,vy:0};personButtons[i].classList.remove('dragging'); }); render();
   } };
@@ -496,7 +475,7 @@ createStepper({
     personButtons.forEach(button => { button.disabled = stage !== 'interact' && !debugMode; });
     Object.assign(debug, stageLayers(stage));
     debug.touch = stage === 'interact' && debugMode;
-    if (selected >= 0) dismissThought();
+    if (selected >= 0) clearSelection();
     render();
   },
 });
