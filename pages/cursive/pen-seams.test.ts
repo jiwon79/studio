@@ -72,4 +72,4 @@ test('every jiwon playback frame preserves ink and stays inside the moving nib',
     expect(erased / Math.max(1, written), `erased ink at ${frame}`).toBeLessThan(.002);
     previous = current; from = to;
   }
-}, 120_000);
+});

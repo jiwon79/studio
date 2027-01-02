@@ -1,10 +1,11 @@
 import type { Bounds } from './coordinates';
-import { expect, test } from 'vitest';
+import { expect } from 'vitest';
 import { composeText } from './lettering';
 import { gradientPieceGeometry, gradientPieces } from './gradient-ink';
 import { preparePen, type PenPoint } from './pen-geometry';
 import { letterContexts } from './stroke-order';
 import { catalog, raster, shaper } from './test-font';
+import { partTest } from './test-parts';
 
 // Independent swept-disc containment in elliptical nib coordinates. A point is
 // inside when min_t(|p - (a + t(b-a))|² - (ra + t(rb-ra))²) <= 0.
@@ -23,7 +24,7 @@ function insideSweep(x: number, y: number, a: PenPoint, b: PenPoint, sx: number,
 
 const alphabet = 'abcdefghijklmnopqrstuvwxyz';
 for (const first of alphabet) {
-  test(`gradient paint stays in the authored nib for lowercase ${first} and all 26 following letters`, () => {
+  partTest(`gradient paint stays in the authored nib for lowercase ${first} and all 26 following letters`, () => {
     const contexts = letterContexts(first, shaper, catalog).map(context => context.text);
     for (const text of new Set([first, ...[...alphabet].map(last => first + last), ...contexts])) {
       const pens = composeText(text, shaper, catalog).strokes.map(preparePen);
@@ -66,5 +67,5 @@ for (const first of alphabet) {
         }
       }
     }
-  }, 30_000);
+  });
 }

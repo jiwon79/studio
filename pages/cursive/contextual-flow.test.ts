@@ -107,4 +107,4 @@ for (const text of ['th', 'la', 'aia', 'ma', 'ta', 'wa', 'ya', 'bua']) test(`rep
     expect(erased / Math.max(1, written), `erased ink at ${frame}`).toBeLessThan(.002);
     previous = current; from = to;
   }
-}, 120_000);
+});

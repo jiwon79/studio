@@ -75,7 +75,7 @@ for (let yaw = -90; yaw <= 90; yaw += 5)
             count++;
         }
         expect(count).toBeGreaterThanOrEqual(Math.ceil(CYCLE_FRAMES*60/3));
-    }, 20000);
+    });
 test('discarded future reference cuts never enter displayed-photo history', () => {
     const cut = planner.plan(10, createWalkState()), shown = planner.afterFrames(cut, 1);
     let future = cut.after;

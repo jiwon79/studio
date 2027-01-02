@@ -38,7 +38,7 @@ Interactive web implementations of brand artworks.
 ## Workflow
 
 - 소셜 공유 이미지는 GPT Image 등 생성형 이미지 도구를 쓰지 않고 실제 작품 렌더링을 1200×630 PNG로 직접 캡처한다. 작품명·회차 텍스트가 필요하면 캡처 원본을 보존하고 코드로 합성한다. 제작·연결·검증은 `docs/guides/social-share-images.md`를 따른다.
-- 테스트는 `.test.ts` 또는 `.spec.ts` 파일에 Vitest의 `test`·`expect`로 작성하고 `pnpm typecheck` 검사 대상에 포함한다. 전체 실행은 `pnpm test`, 변경 감시는 `pnpm test:watch`, 작품별 실행은 `pnpm test pages/<brand>`를 사용한다.
+- 테스트는 `.test.ts` 또는 `.spec.ts` 파일에 Vitest의 `test`·`expect`로 작성하고 `pnpm typecheck` 검사 대상에 포함한다. `pnpm test`는 브랜치에서 바뀐 파일과 관련된 테스트만 실행한다(`scripts/test-changed.mjs`). 작품별 실행은 `pnpm test pages/<brand>`, 전체 실행은 `pnpm test:all`, 변경 감시는 `pnpm test:watch`를 사용한다. 테스트가 파일을 직접 읽을 때는 `'./assets/a.json'`처럼 경로를 한 문자열로 적어야 그 파일이 바뀔 때 테스트가 선택된다.
 - QA 비교 이미지, 측정 JSON, 분석 스크립트와 `design-qa.md` 같은 검증 기록은 커밋하지 않는다. 필요하면 gitignore된 `qa/` 또는 `.qa/`에서 임시로 만들고 작업이 끝나면 제거한다.
 - 하나의 의미 있는 작업 단위가 끝날 때마다 별도 확인 없이 커밋하고 즉시 푸시한다. 서로 독립적인 변경을 하나의 큰 커밋으로 묶지 않는다.
 - 작업을 완료하면 항상 Draft PR을 생성하거나, 현재 브랜치의 기존 PR을 최신 상태로 유지한다.

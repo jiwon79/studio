@@ -56,7 +56,7 @@ test('every supported contextual glyph overlaps at least 95% of the source font 
     const overlap = foregroundIoU(actual, expected);
     expect(overlap, `${glyph.name}: ${(overlap * 100).toFixed(2)}% foreground IoU`).toBeGreaterThanOrEqual(.95);
   }
-}, 120_000);
+});
 
 const examples = ['hello', 'name won', 'n an na nn', 'w aw wa ww', 'spell', 'little letters', 'attb attc atttta', lowercase, lowercase.toUpperCase(), '0123456789', '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~', 'Hello, world! @ 100%', 'a\n\nwon'];
 for (const text of examples) test(`completed Bézier lettering matches the source: ${JSON.stringify(text)}`, () => {
@@ -103,4 +103,4 @@ for (const text of ['hello', 'name won']) test(`every frame retains written ink 
     }
     previous = pixels;
   }
-}, 120_000);
+});

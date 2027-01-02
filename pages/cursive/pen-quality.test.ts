@@ -200,4 +200,4 @@ for (const text of [...lowercase, ...[...lowercase].map(letter => `a${letter}a`)
     expect(inkTravelPasses(result), `new ink outside pen travel at frame ${frame}/${frames}: ${JSON.stringify(result)}`).toBe(true);
     previous = current;
   }
-}, 120_000);
+});

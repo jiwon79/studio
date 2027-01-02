@@ -69,4 +69,4 @@ test('every phrase frame preserves ink and paints only the traveled pen footprin
     expect(erased / Math.max(1, written), `erased ink at frame ${frame}/${frames}`).toBeLessThan(.002);
     previous = current;
   }
-}, 120_000);
+});

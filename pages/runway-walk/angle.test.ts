@@ -109,4 +109,4 @@ test('playback starts with the opening direction, streams the rest and survives 
     for (let i = 0; i < 6; i++) { time += 41; nextFrame!(time); await new Promise(resolve => setTimeout(resolve, 0)); }
     expect(Number(canvas.dataset.clock)).toBeGreaterThan(Number(pausedClock));
   } finally { release(); vi.unstubAllGlobals(); vi.resetModules(); }
-}, 30000);
+});

@@ -90,4 +90,4 @@ test('tttsss crossbars retain their final color on every frame while the origina
     }
   }
   expect(checked).toBeGreaterThan(100);
-}, 30_000);
+});

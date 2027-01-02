@@ -108,7 +108,7 @@ test('f, b and k no longer pause for a full-loop return in any contextual form',
     // crossbar before the foot. Neither return traverses a completed loop.
     expect(longestInkPause(catalog.penPaths![id], [x0 - 60, y0 - 60, x1 + 60, y1 + 60]), name).toBeLessThan(name.startsWith('k') ? 30 : 20);
   }
-}, 120_000);
+});
 
 test('every intermediate state of all 50 forms stays inside the moving nib', () => {
   for (const [id] of forms) {
@@ -125,4 +125,4 @@ test('every intermediate state of all 50 forms stays inside the moving nib', () 
       previous = current;
     }
   }
-}, 120_000);
+});

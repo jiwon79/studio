@@ -5,12 +5,12 @@ import { Resvg } from '@resvg/resvg-js';
 import { composeText, supportedCharacter, type FontCatalog, type TextShaper } from './lettering';
 import { preparePen, penGeometry } from './pen-geometry';
 
-const assets = new URL('./assets/', import.meta.url);
+const asset = (path: string) => readFileSync(new URL(path, import.meta.url));
 export const catalog: FontCatalog = {
-  ...JSON.parse(readFileSync(new URL('font-catalog.json', assets), 'utf8')),
-  penPaths: JSON.parse(readFileSync(new URL('pen-paths.json', assets), 'utf8')),
+  ...JSON.parse(asset('./assets/font-catalog.json').toString()),
+  penPaths: JSON.parse(asset('./assets/pen-paths.json').toString()),
 };
-export const font = new hb.Font(new hb.Face(new hb.Blob(readFileSync(new URL('Borel-Regular.ttf', assets)))));
+export const font = new hb.Font(new hb.Face(new hb.Blob(asset('./assets/Borel-Regular.ttf'))));
 const buffer = new hb.Buffer();
 export const shaper: TextShaper = {
   shape(text) {
@@ -44,10 +44,20 @@ export function supportedGlyphWitnesses(): Map<number, string> {
   return witnesses;
 }
 
+// Nothing moves while the pen is lifted, so playback repeats whole frames. Two
+// entries cover tests that alternate between actual and expected ink.
+const recent: { svg: string; pixels: Uint8Array }[] = [];
+
 export function raster(body: string, bounds: Bounds, scale = .35): Uint8Array {
   const [left, top, right, bottom] = bounds;
   const width = Math.ceil((right - left) * scale), height = Math.ceil((bottom - top) * scale);
-  return new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} ${top} ${right - left} ${bottom - top}">${body}</svg>`, { font: { loadSystemFonts: false } }).render().pixels;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${left} ${top} ${right - left} ${bottom - top}">${body}</svg>`;
+  const repeated = recent.find(entry => entry.svg === svg);
+  if (repeated) return repeated.pixels;
+  const pixels = new Resvg(svg, { font: { loadSystemFonts: false } }).render().pixels;
+  recent.unshift({ svg, pixels });
+  recent.length = Math.min(recent.length, 2);
+  return pixels;
 }
 
 /** Soft-alpha foreground IoU: empty background contributes nothing. */

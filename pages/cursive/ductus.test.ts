@@ -164,4 +164,4 @@ for (const [id, witness] of [...forms, ...ligatures]) test(`all playback frames 
     expect(erased / Math.max(1, written), `erased ink at frame ${frame}`).toBeLessThan(.002);
     previous = current; from = to;
   }
-}, 30_000);
+});

@@ -5,9 +5,10 @@ import { penGeometry, preparePen } from './pen-geometry';
 import { createPenPlayback, strokeState } from './pen-playback';
 import { catalog, foregroundIoU, raster, shaper } from './test-font';
 import { auditPen, inkTravelPasses, measureInkTravel } from './test-pen-quality';
+import { inPartRun, partTest } from './test-parts';
 
 // The debug menu and intermediate-frame QA share the same sentence fixtures.
-test('the sentence menu keeps broad motion coverage', () => {
+partTest('the sentence menu keeps broad motion coverage', () => {
   expect(sentences.length).toBeGreaterThanOrEqual(12);
   expect(sentences).toContain('my name is jiwon');
   expect(sentences).toContain('Hello, world!');
@@ -15,7 +16,7 @@ test('the sentence menu keeps broad motion coverage', () => {
   expect(new Set(sentences.join('').toLowerCase().match(/[a-z]/g)).size).toBe(26);
 });
 
-test('reviewed letter forms stay compact and do not regain pressure knots or needle caps', () => {
+partTest('reviewed letter forms stay compact and do not regain pressure knots or needle caps', () => {
   const ids = new Set([...sentences, ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].flatMap(text => shaper.shape(text).map(glyph => glyph.id)));
   for (const id of ids) {
     const name = catalog.glyphs[id].name;
@@ -27,7 +28,7 @@ test('reviewed letter forms stay compact and do not regain pressure knots or nee
   }
 });
 
-test('new l variants ascend the right side of the loop before descending the stem', () => {
+partTest('new l variants ascend the right side of the loop before descending the stem', () => {
   for (const name of ['l', 'l.init', 'l.medi.cv02']) {
     const id = catalog.glyphs.findIndex(glyph => glyph.name === name);
     const strokes = catalog.penPaths![id];
@@ -39,7 +40,7 @@ test('new l variants ascend the right side of the loop before descending the ste
   }
 });
 
-test('f ascenders finish before their lower loop, and t crossbars are deferred marks', () => {
+partTest('f ascenders finish before their lower loop, and t crossbars are deferred marks', () => {
   for (const name of ['f', 'f.init']) {
     const id = catalog.glyphs.findIndex(glyph => glyph.name === name);
     const points = preparePen(catalog.penPaths![id][0]).points;
@@ -61,37 +62,40 @@ for (const text of [...sentences, ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789']) te
   const frames = Math.ceil(playback.duration * 60);
   const scale = text.length === 1 ? .35 : .08;
   const full = pens.map(pen => `<path d="${penGeometry(pen)}"/>`);
-  let previous = raster('', lettering.bounds, scale);
-  let from = 0;
-  for (let frame = 1; frame <= frames; frame++) {
+  const at = (frame: number) => {
     const states = playback.strokes.map(stroke => strokeState(stroke, playback.duration * frame / frames));
-    const to = states.reduce((sum, state) => sum + state.written, 0);
     const body = pens.map((pen, i) => {
       const { written, pressure } = states[i];
       if (written <= 0) return '';
       return written >= pen.length ? full[i] : `<path d="${penGeometry(pen, written, pressure)}"/>`;
     }).join('');
-    const current = raster(body, lettering.bounds, scale);
+    return { ink: raster(body, lettering.bounds, scale), written: states.reduce((sum, state) => sum + state.written, 0) };
+  };
+  // Every step compares a frame with the one before it.
+  let before: ReturnType<typeof at> | undefined;
+  for (let frame = 1; frame <= frames; frame++) {
+    if (!inPartRun(frame)) { before = undefined; continue; }
+    const { ink: previous, written: from } = before ?? (frame > 1 ? at(frame - 1) : { ink: raster('', lettering.bounds, scale), written: 0 });
+    const after = at(frame), { ink: current, written: to } = after;
     expect(inkTravelPasses(measureInkTravel(previous, current, lettering.bounds, scale, pens, from, to)), `foreign ink at frame ${frame}/${frames}`).toBe(true);
     let erased = 0, written = 0;
     for (let i = 3; i < current.length; i += 4) {
       erased += Math.max(0, previous[i] - current[i]); written += previous[i];
     }
     expect(erased / Math.max(1, written), `erased ink at frame ${frame}/${frames}`).toBeLessThan(.002);
-    previous = current;
-    from = to;
+    before = after;
   }
   const actual = raster(full.join(''), lettering.bounds);
   const reference = raster(lettering.outlines.map(d => `<path d="${d}"/>`).join(''), lettering.bounds);
   expect(foregroundIoU(actual, reference), text).toBeGreaterThanOrEqual(.95);
-}, 120_000);
+});
 
 const principalStrokes: Record<string, number> = {
   A: 3, B: 2, C: 1, D: 2, E: 3, F: 3, G: 2, H: 3, I: 3,
   J: 2, K: 3, L: 1, M: 2, N: 2, O: 1, P: 2, Q: 2, R: 3,
   S: 1, T: 2, U: 1, V: 1, W: 1, X: 2, Y: 2, Z: 1,
 };
-for (const [letter, count] of Object.entries(principalStrokes)) test(`capital ${letter} uses complete writing strokes without corrective fragments`, () => {
+for (const [letter, count] of Object.entries(principalStrokes)) partTest(`capital ${letter} uses complete writing strokes without corrective fragments`, () => {
   const id = shaper.shape(letter)[0].id, strokes = catalog.penPaths![id];
   expect(strokes.length).toBe(count);
   expect(strokes.reduce((sum, stroke) => sum + (stroke.d.match(/[LC]/g)?.length ?? 0), 0)).toBeLessThanOrEqual(12);
@@ -104,7 +108,7 @@ for (const [letter, count] of Object.entries(principalStrokes)) test(`capital ${
   }
 });
 
-test('H descends both complete stems; X draws two complete descending diagonals', () => {
+partTest('H descends both complete stems; X draws two complete descending diagonals', () => {
   for (const letter of ['H', 'X']) {
     const pens = catalog.penPaths![shaper.shape(letter)[0].id].map(preparePen);
     for (const pen of letter === 'H' ? [pens[0], pens[2]] : pens) {

@@ -34,7 +34,7 @@ test('freezing a partial frame and resuming preserves both solid and gradient in
     view.render(playback, time, inkStyle, false);
     expect(raster(artwork.children.map(node => node.outerHTML).join(''), lettering.bounds, .25)).toEqual(before);
   }
-}, 30_000);
+});
 
 test('replacing text clears old rope and stroke-order layers before preparing the next text', () => {
   const { view, playback, artwork } = scene('hello');
