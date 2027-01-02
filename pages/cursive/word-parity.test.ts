@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import { textForegroundIoU } from './test-font';
+import { partRange, partTest } from './test-parts';
 import { wordCases, everydayWords, dictionaryWords } from './word-corpus';
 
 const groups = [...new Set(wordCases.map(sample => sample.group))];
 
-test('word fixtures contain broad vocabulary and are unique within each group', () => {
+partTest('word fixtures contain broad vocabulary and are unique within each group', () => {
   expect(everydayWords.length).toBeGreaterThan(900);
   expect(dictionaryWords).toHaveLength(1300);
   for (const letter of 'abcdefghijklmnopqrstuvwxyz') expect(dictionaryWords.filter(word => word[0] === letter)).toHaveLength(50);
@@ -16,7 +17,8 @@ test('word fixtures contain broad vocabulary and are unique within each group', 
 });
 
 for (const group of groups) test(`complete words retain 95% source ink: ${group}`, () => {
-  for (const { text, maxWidth } of wordCases.filter(sample => sample.group === group)) {
+  const samples = wordCases.filter(sample => sample.group === group);
+  for (const { text, maxWidth } of samples.slice(...partRange(samples.length))) {
     const overlap = textForegroundIoU(text, maxWidth);
     expect(overlap, `${JSON.stringify(text)}: ${(overlap * 100).toFixed(3)}% foreground IoU`).toBeGreaterThanOrEqual(.95);
   }

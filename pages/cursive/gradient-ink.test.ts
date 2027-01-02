@@ -4,8 +4,9 @@ import { gradientColor, gradientPalette, gradientPieceGeometry, gradientPieces }
 import { penGeometry, preparePen } from './pen-geometry';
 import { createPenPlayback, strokeState } from './pen-playback';
 import { catalog, foregroundIoU, raster, shaper } from './test-font';
+import { partRange, partTest } from './test-parts';
 
-test('a crossing may recolor only the actual nib footprint, even inside existing ink', () => {
+partTest('a crossing may recolor only the actual nib footprint, even inside existing ink', () => {
   const pens = [preparePen({ d: 'M0 -300L0 300', width: 90 }), preparePen({ d: 'M-300 0L300 0', width: 90 })];
   const pieces = gradientPieces(pens);
   // Use contrasting flat colors to make ownership independent of the palette.
@@ -18,7 +19,7 @@ test('a crossing may recolor only the actual nib footprint, even inside existing
   for (const y of [-55, -50, 49, 54]) expect(pixel(0, y), `old ink at y=${y}`).toEqual([255, 0, 0, 255]);
 });
 
-test('the spectrum follows the full pen journey without restarting at a stroke or pen lift', () => {
+partTest('the spectrum follows the full pen journey without restarting at a stroke or pen lift', () => {
   const pens = composeText('hello jiwon', shaper, catalog).strokes.map(preparePen);
   const pieces = gradientPieces(pens), flat = pieces.filter((_, index) => !pens[index].colorAnchors).flat();
   expect(flat[0].from).toBe(gradientColor(0));
@@ -35,7 +36,7 @@ test('the spectrum follows the full pen journey without restarting at a stroke o
   }
 });
 
-test('empty input and inkless retraces do not consume colors or produce colored geometry', () => {
+partTest('empty input and inkless retraces do not consume colors or produce colored geometry', () => {
   const pen = preparePen({ d: 'M0 0L200 0', width: 50 });
   expect(gradientPieces([])).toEqual([]);
   const withReturn = gradientPieces([pen, { ...pen, retrace: true }, pen]);
@@ -43,7 +44,7 @@ test('empty input and inkless retraces do not consume colors or produce colored 
   expect([withReturn[0], withReturn[2]]).toEqual(gradientPieces([pen, pen]));
 });
 
-test('a later piece is invisible until the nib arrives and a completed piece stays fixed', () => {
+partTest('a later piece is invisible until the nib arrives and a completed piece stays fixed', () => {
   const pieces = gradientPieces([preparePen({ d: 'M0 0L600 0', width: 80 })])[0];
   const piece = pieces[2];
   expect(gradientPieceGeometry(piece, piece.start, 1)).toBe('');
@@ -52,7 +53,7 @@ test('a later piece is invisible until the nib arrives and a completed piece sta
   expect(gradientPieceGeometry(piece, piece.start + 20, 1)).not.toBe(gradientPieceGeometry(piece, piece.end, 1));
 });
 
-test('overlapping round caps share the same extended color field along a straight stroke', () => {
+partTest('overlapping round caps share the same extended color field along a straight stroke', () => {
   const pieces = gradientPieces([preparePen({ d: 'M100 200L900 200', width: 80 })])[0];
   // A local two-stop gradient would clamp each back cap to its starting color.
   // Each interval must instead reproduce this single, analytic color field.
@@ -88,7 +89,7 @@ for (const text of ['hello', 'jiwon', 'tttsss', 'little letters flow', 'my name 
     if (['hello', 'jiwon', 'tttsss', 'my name is jiwon', 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0123456789'].includes(text)) {
       for (let frame = 0; frame <= Math.ceil(playback.duration * 60); frame++) frames.add(Math.min(playback.duration, frame / 60));
     }
-    for (const time of frames) {
+    for (const time of [...frames].slice(...partRange(frames.size))) {
       const states = playback.strokes.map(stroke => strokeState(stroke, time));
       const ink = pens.map((pen, i) => `<path d="${penGeometry(pen, states[i].written, states[i].pressure)}"/>`).join('');
       const color = pieces.map((parts, i) => parts.map((part, j) => `<path fill="${part.solid ?? `url(#c-${i}-${j})`}" d="${gradientPieceGeometry(part, states[i].written, states[i].pressure)}"/>`).join('')).join('');

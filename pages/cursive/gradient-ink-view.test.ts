@@ -8,6 +8,7 @@ import { createPenPlayback, strokeState } from './pen-playback';
 import { visibleRopePens } from './rope-playback';
 import { FloorRope } from './rope';
 import { catalog, foregroundIoU, raster, shaper } from './test-font';
+import { partRange, partTest } from './test-parts';
 
 // Rasterize the shipped clips/color planes, rather than reconstructing a filter.
 beforeEach(() => vi.stubGlobal('document', svgDocument()));
@@ -26,12 +27,16 @@ for (const text of ['Jjiwon', 'hello', 'my name is jiwon', 'tttsss', 'abcdefghij
     // Capitals already have coarse straight samples; their batching has less
     // headroom than the densely sampled lowercase loops.
     expect(gradientRenderPieces(pens).flat().length).toBeLessThan(individual * (text === text.toUpperCase() ? .55 : .35));
-    for (let frame = 0; frame <= Math.ceil(playback.duration * 60); frame++) {
+    // The view only rewrites what changed, so replay from the first frame and
+    // compare pixels for this part's frames.
+    const [first, end] = partRange(Math.ceil(playback.duration * 60) + 1);
+    for (let frame = 0; frame < end; frame++) {
       const time = Math.min(playback.duration, frame / 60);
       playback.strokes.forEach((stroke, i) => {
         const state = strokeState(stroke, time);
         view.renderStroke(i, state.written, state.pressure);
       });
+      if (frame < first) continue;
       const expected = raster(ink(visibleRopePens(playback, time)), lettering.bounds, .16);
       const actual = raster(body(view), lettering.bounds, .16);
       // Independent clip edges can differ by a subpixel at patch overlap.
@@ -41,7 +46,7 @@ for (const text of ['Jjiwon', 'hello', 'my name is jiwon', 'tttsss', 'abcdefghij
   }, 120_000);
 }
 
-test('zoomed edges keep full color and differ from the solid outline by less than one pixel', () => {
+partTest('zoomed edges keep full color and differ from the solid outline by less than one pixel', () => {
   for (const text of ['J', 'ji', 'o']) {
     const lettering = composeText(text, shaper, catalog), pens = lettering.strokes.map(preparePen);
     const view = new GradientInkView('zoom'); view.setPens(pens);
@@ -63,7 +68,7 @@ test('zoomed edges keep full color and differ from the solid outline by less tha
   }
 }, 60_000);
 
-test('vector clipping cannot recolor previous ink outside a crossing nib', () => {
+partTest('vector clipping cannot recolor previous ink outside a crossing nib', () => {
   const pens = [preparePen({ d: 'M0 -300L0 300', width: 90 }), preparePen({ d: 'M-300 0L300 0', width: 90 })];
   const view = new GradientInkView('cross'); view.setPens(pens);
   pens.forEach((pen, i) => view.renderStroke(i, pen.length, 1));
@@ -74,7 +79,7 @@ test('vector clipping cannot recolor previous ink outside a crossing nib', () =>
   for (const y of [-55, -50, 49, 54]) expect(pixel(0, y)).toEqual([255, 0, 0, 255]);
 });
 
-test('paused and dragged rope uses the same vector renderer and skips unchanged DOM writes', () => {
+partTest('paused and dragged rope uses the same vector renderer and skips unchanged DOM writes', () => {
   const lettering = composeText('jiwon tttsss', shaper, catalog), pens = lettering.strokes.map(preparePen);
   const playback = createPenPlayback(pens), view = new GradientInkView('rope'); view.setPens(pens);
   const rope = new FloorRope(visibleRopePens(playback, playback.duration * .65));

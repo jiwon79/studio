@@ -5,10 +5,12 @@ export class SVGNode {
   style: Record<string, string> = {};
   textContent = '';
   writes = 0;
+  /** Escaping long paths dominates serialization; most nodes never change. */
+  private serialized: string | undefined;
   private parent: SVGNode | undefined;
   constructor(readonly tag: string) {}
   get id() { return this.attributes.get('id') ?? ''; }
-  setAttribute(name: string, value: string) { this.attributes.set(name, value); this.writes++; }
+  setAttribute(name: string, value: string) { this.attributes.set(name, value); this.writes++; this.serialized = undefined; }
   private detach(child: SVGNode) {
     if (child.parent) child.parent.children = child.parent.children.filter(node => node !== child);
     child.parent = this;
@@ -30,7 +32,7 @@ export class SVGNode {
   get outerHTML(): string {
     const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const styles = Object.entries(this.style).map(([key, value]) => `${key}:${value}`).join(';');
-    const attributes = [...this.attributes].map(([key, value]) => `${key}="${escape(value)}"`).join(' ');
+    const attributes = this.serialized ??= [...this.attributes].map(([key, value]) => `${key}="${escape(value)}"`).join(' ');
     return `<${this.tag} ${attributes}${styles ? ` style="${styles}"` : ''}>${escape(this.textContent)}${this.children.map(child => child.outerHTML).join('')}</${this.tag}>`;
   }
   all(): SVGNode[] { return [this, ...this.children.flatMap(child => child.all())]; }

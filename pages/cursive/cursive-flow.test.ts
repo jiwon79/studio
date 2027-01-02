@@ -4,6 +4,7 @@ import { penGeometry, preparePen } from './pen-geometry';
 import { createPenPlayback, strokeState } from './pen-playback';
 import { catalog, font, foregroundIoU, raster, shaper } from './test-font';
 import { auditPen, isLocalStemReturn, inkTravelPasses, measureInkTravel } from './test-pen-quality';
+import { partRange, partTest } from './test-parts';
 
 // These are the actual contextual forms exposed by the lowercase preset and
 // its two-letter witnesses. An isolated letter is not a substitute for them.
@@ -16,7 +17,7 @@ const reviewed = [
 const strokes = (name: string) => catalog.penPaths![catalog.glyphs.findIndex(glyph => glyph.name === name)];
 const body = (name: string) => strokes(name).filter(stroke => !stroke.mark);
 
-for (const name of reviewed) test(`reviewed cursive form keeps round, compact paths and 95% source ink: ${name}`, () => {
+for (const name of reviewed) partTest(`reviewed cursive form keeps round, compact paths and 95% source ink: ${name}`, () => {
   const id = catalog.glyphs.findIndex(glyph => glyph.name === name), paths = strokes(name);
   expect(body(name)).toHaveLength(1);
   expect(paths.every(stroke => stroke.ordered && !stroke.retrace)).toBe(true);
@@ -32,7 +33,7 @@ for (const name of reviewed) test(`reviewed cursive form keeps round, compact pa
   expect(foregroundIoU(raster(actual, bounds), raster(`<path d="${font.glyphToPath(id)}"/>`, bounds))).toBeGreaterThanOrEqual(.95);
 });
 
-test('a closes the bowl, climbs the upright, then descends into its exit', () => {
+partTest('a closes the bowl, climbs the upright, then descends into its exit', () => {
   for (const name of ['a.init', 'a.isol']) {
     const points = preparePen(body(name)[0]).points;
     const low = points.findIndex(point => point.y < 90);
@@ -45,7 +46,7 @@ test('a closes the bowl, climbs the upright, then descends into its exit', () =>
   }
 });
 
-test('h and l enter from the preceding letter before ascending the right side of their loop', () => {
+partTest('h and l enter from the preceding letter before ascending the right side of their loop', () => {
   for (const name of ['h.medi.cv03', 'h.fina.cv03', 'l.fina']) {
     const points = preparePen(body(name)[0]).points;
     expect(points[0].y, name).toBeLessThan(80);
@@ -54,7 +55,7 @@ test('h and l enter from the preceding letter before ascending the right side of
   }
 });
 
-test('g, j, y and z descend to the bottom before returning up the left side of the lower loop', () => {
+partTest('g, j, y and z descend to the bottom before returning up the left side of the lower loop', () => {
   for (const name of ['g.init', 'j', 'j.fina', 'y.medi.cv01', 'z.fina.cv03']) {
     const points = preparePen(body(name)[0]).points;
     const down = points.findIndex(point => point.y < -220);
@@ -67,7 +68,7 @@ test('g, j, y and z descend to the bottom before returning up the left side of t
   }
 });
 
-test('q finishes at its descender before lifting to the next letter', () => {
+partTest('q finishes at its descender before lifting to the next letter', () => {
   for (const name of ['q', 'q.init']) {
     const points = preparePen(body(name)[0]).points;
     expect(Math.min(...points.map(point => point.y)), name).toBeLessThan(-320);
@@ -75,7 +76,7 @@ test('q finishes at its descender before lifting to the next letter', () => {
   }
 });
 
-test('both corrected t forms enter before ascending and defer one complete crossbar', () => {
+partTest('both corrected t forms enter before ascending and defer one complete crossbar', () => {
   for (const name of ['t.medi.cv01', 't.fina.cv01']) {
     const points = preparePen(body(name)[0]).points, marks = strokes(name).filter(stroke => stroke.mark);
     expect(points[0].x, name).toBeLessThan(0);
@@ -89,7 +90,7 @@ test('both corrected t forms enter before ascending and defer one complete cross
   }
 });
 
-test('smooth shoulders, bowls and exits share tangents instead of making a corner', () => {
+partTest('smooth shoulders, bowls and exits share tangents instead of making a corner', () => {
   for (const name of ['h.medi.cv03', 'h.fina.cv03', 'r.medi.cv03', 'r.fina.cv03',
     's', 's.init', 'w.medi.cv02', 'w.fina.cv02']) {
     const stroke = body(name)[0];
@@ -99,7 +100,7 @@ test('smooth shoulders, bowls and exits share tangents instead of making a corne
 
 for (const text of ['abcdefghijklmnopqrstuvwxyz', 'abcdefghijkl', 'mnopqrstu', 'vwxyz',
   'ab', 'bc', 'cd', 'gh', 'ij', 'kl', 'qr', 'st', 'uv', 'vw', 'xy', 'yz', 'lm',
-]) test(`the cursive word body has no unintentional lift: ${text}`, () => {
+]) partTest(`the cursive word body has no unintentional lift: ${text}`, () => {
   // Also exercise the whole alphabet without wrapping. Marks are the only
   // post-word lifts. q also deliberately ends its descender before lifting.
   const lettering = composeText(text, shaper, catalog, 20000), resolve = createGlyphResolver(catalog);
@@ -117,7 +118,7 @@ for (const text of ['abcdefghijklmnopqrstuvwxyz', 'abcdefghijkl', 'mnopqrstu', '
   expect(lifts).toBe((text.match(/q(?=[a-z])/g) ?? []).length);
 });
 
-test('r and u do not spend the animation revisiting completed ink', () => {
+partTest('r and u do not spend the animation revisiting completed ink', () => {
   for (const name of ['r.medi.cv03', 'r.fina.cv03', 'u', 'u.init', 'u.fina']) {
     const id = catalog.glyphs.findIndex(glyph => glyph.name === name), pen = preparePen(body(name)[0]);
     const [x0, y0, x1, y1] = catalog.glyphs[id].bounds!;
@@ -140,19 +141,23 @@ for (const text of ['abcdefghijklmnopqrstuvwxyz', 'bc', 'gh', 'ij', 'qr', 'st', 
     const lettering = composeText(text, shaper, catalog), pens = lettering.strokes.map(preparePen);
     const playback = createPenPlayback(pens), frames = Math.ceil(playback.duration * 60), scale = .1;
     const full = pens.map(pen => `<path d="${penGeometry(pen)}"/>`);
-    let previous = raster('', lettering.bounds, scale), from = 0;
-    for (let frame = 1; frame <= frames; frame++) {
+    const at = (frame: number) => {
       const states = playback.strokes.map(stroke => strokeState(stroke, playback.duration * frame / frames));
-      const to = states.reduce((sum, state) => sum + state.written, 0);
-      const ink = pens.map((pen, i) => states[i].written >= pen.length ? full[i] :
+      const body = pens.map((pen, i) => states[i].written >= pen.length ? full[i] :
         `<path d="${penGeometry(pen, states[i].written, states[i].pressure)}"/>`).join('');
-      const current = raster(ink, lettering.bounds, scale);
+      return { ink: raster(body, lettering.bounds, scale), written: states.reduce((sum, state) => sum + state.written, 0) };
+    };
+    // Every step compares a frame with the one before it.
+    const [first, end] = partRange(frames);
+    let { ink: previous, written: from } = first ? at(first) : { ink: raster('', lettering.bounds, scale), written: 0 };
+    for (let frame = first + 1; frame <= end; frame++) {
+      const { ink: current, written: to } = at(frame);
       expect(inkTravelPasses(measureInkTravel(previous, current, lettering.bounds, scale, pens, from, to)), `frame ${frame}`).toBe(true);
       let erased = 0, written = 0;
       for (let i = 3; i < current.length; i += 4) { erased += Math.max(0, previous[i] - current[i]); written += previous[i]; }
       expect(erased / Math.max(1, written), `frame ${frame}`).toBeLessThan(.002);
       previous = current; from = to;
     }
-    expect(foregroundIoU(previous, raster(lettering.outlines.map(d => `<path d="${d}"/>`).join(''), lettering.bounds, scale))).toBeGreaterThanOrEqual(.95);
+    if (end === frames) expect(foregroundIoU(previous, raster(lettering.outlines.map(d => `<path d="${d}"/>`).join(''), lettering.bounds, scale))).toBeGreaterThanOrEqual(.95);
   }, 120_000);
 }
