@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 import { packOrder, type PhotoPack, type PhotoPackLibraries } from '../../pages/runway-walk/photo-packs';
 
 export const PHOTOS_PER_PACK = 32;
-type Frame = { index: number; file: string; sha256: string; fallbackSha256?: string };
+type Frame = { index: number; file: string; sha256: string; finalSha256?: string };
 type Manifest = { assetVersion: string; frames: Frame[] };
 
 /** Emit alternate, content-addressed downloads. Only one format is fetched. */
@@ -16,21 +16,20 @@ export function runwayQualityPacks(root: string): Plugin {
     async config(_config, environment) {
       if (environment.isPreview) return;
       const assets = resolve(root, 'pages/runway-walk/assets');
-      const original: Manifest = JSON.parse(await readFile(resolve(assets, 'quality/manifest.json'), 'utf8'));
-      const alternative: Manifest = JSON.parse(await readFile(resolve(assets, 'quality-avif/manifest.json'), 'utf8'));
-      const byIndex = new Map(original.frames.map(row => [row.index, row]));
-      if (alternative.assetVersion !== original.assetVersion || alternative.frames.length !== original.frames.length
-        || new Set(alternative.frames.map(row => row.index)).size !== byIndex.size
-        || alternative.frames.some(row => row.fallbackSha256 !== byIndex.get(row.index)?.sha256)) {
-        throw new Error('AVIF derivatives do not match the final WebP edit');
-      }
+      const final: Manifest = JSON.parse(await readFile(resolve(assets, 'quality/manifest.json'), 'utf8'));
+      const byIndex = new Map(final.frames.map(row => [row.index, row]));
       const schedule = JSON.parse(await readFile(resolve(root, 'pages/runway-walk/reference-schedule.json'), 'utf8'));
-      const order = packOrder(original.frames.map(row => row.index), schedule.directions);
+      const order = packOrder(final.frames.map(row => row.index), schedule.directions);
       emitted = [];
       const libraries: PhotoPackLibraries = { webp: [], avif: [] };
       for (const format of ['webp', 'avif'] as const) {
-        const manifest = format === 'webp' ? original : alternative;
-        const folder = resolve(assets, format === 'webp' ? 'quality' : 'quality-avif');
+        const folder = resolve(assets, format === 'webp' ? 'quality-fallback' : 'quality-avif');
+        const manifest: Manifest = JSON.parse(await readFile(resolve(folder, 'manifest.json'), 'utf8'));
+        if (manifest.assetVersion !== final.assetVersion || manifest.frames.length !== final.frames.length
+          || new Set(manifest.frames.map(row => row.index)).size !== byIndex.size
+          || manifest.frames.some(row => row.finalSha256 !== byIndex.get(row.index)?.sha256)) {
+          throw new Error(`Delivered ${format} photos do not match the final edit`);
+        }
         const rows = new Map(manifest.frames.map(row => [row.index, row]));
         for (let start = 0; start < order.length; start += PHOTOS_PER_PACK) {
           const entries: PhotoPack['entries'] = [], chunks: Buffer[] = [];
