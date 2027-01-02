@@ -239,7 +239,11 @@ export class MetroScene {
           if (!isUnderground(station)) return;
           const [east, north, rail] = stationPoint(route, index);
           const tick = 0.05;
-          points.push(...toWorld([east, north, rail]), ...toWorld([east, north, station.ground]));
+          // 추정한 깊이는 점선으로 잰다.
+          const dash = station.guess ? 3 : station.ground - rail;
+          for (let from = rail; from < station.ground; from += dash * 2) {
+            points.push(...toWorld([east, north, from]), ...toWorld([east, north, Math.min(station.ground, from + dash)]));
+          }
           points.push(...toWorld([east - tick, north, station.ground]), ...toWorld([east + tick, north, station.ground]));
           points.push(...toWorld([east, north - tick, station.ground]), ...toWorld([east, north + tick, station.ground]));
         });

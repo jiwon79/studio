@@ -1,6 +1,7 @@
 import source from './assets/network.json';
 
-export type LineId = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+/** '1'~'9' 또는 bundang, airport 같은 이름 */
+export type LineId = string;
 /** 동쪽 km, 북쪽 km, 해발고도 m */
 export type PathPoint = [number, number, number];
 
@@ -15,6 +16,8 @@ export type Station = {
   ground: number;
   /** 지상역·고가역 */
   above: boolean;
+  /** 공개된 자료가 없어 지형과 터널 정보로 추정한 높이 */
+  guess?: boolean;
 };
 
 export type Route = {
@@ -26,7 +29,7 @@ export type Route = {
 };
 
 export type Network = {
-  lines: { id: LineId; color: string }[];
+  lines: { id: LineId; name: string; short: string; color: string }[];
   routes: Route[];
   /** 갈아탈 수 있는 역끼리 묶은 [노선 순서, 역 순서] 목록 */
   transfers: [number, number][][];
@@ -35,8 +38,8 @@ export type Network = {
 
 export const network = source as unknown as Network;
 
-/** 심도정보가 일부 구간만 공개된 노선 */
-const PARTIAL: ReadonlySet<LineId> = new Set(['1', '3', '4', '7', '8', '9']);
+/** 끝을 잘라 일부만 그린 노선 */
+const TRIMMED: ReadonlySet<LineId> = new Set(['1', 'gyeongui', 'airport', 'gyeongchun']);
 
 export const stationDepth = (station: Station): number => station.ground - station.rail;
 
@@ -46,7 +49,9 @@ export const isUnderground = (station: Station): boolean => !station.above && st
 /** 땅에서 레일까지의 거리를 읽기 쉬운 말로 바꾼다. */
 export function depthLabel(station: Station): string {
   const depth = Math.round(stationDepth(station));
-  if (isUnderground(station)) return `지하 ${depth}m`;
+  // 추정한 깊이는 5m쯤 틀릴 수 있어 5m 단위로만 말한다.
+  if (isUnderground(station)) return station.guess ? `지하 약 ${Math.max(5, Math.round(depth / 5) * 5)}m` : `지하 ${depth}m`;
+  if (station.guess) return '지상';
   return depth <= -1 ? `지상 ${-depth}m` : '지상';
 }
 
@@ -56,7 +61,7 @@ export function lineStations(line: LineId, { routes }: Network = network): Stati
     if (route.line !== line) continue;
     for (const station of route.stations) {
       const known = byName.get(station.name);
-      if (!known || stationDepth(station) > stationDepth(known)) byName.set(station.name, station);
+      if (!known || (known.guess && !station.guess) || (known.guess === station.guess && stationDepth(station) > stationDepth(known))) byName.set(station.name, station);
     }
   }
   return [...byName.values()];
@@ -64,16 +69,22 @@ export function lineStations(line: LineId, { routes }: Network = network): Stati
 
 export function describeLine(line: LineId, source: Network = network): [string, string] {
   const main = source.routes.find((route) => route.line === line && !route.branch);
-  if (!main) throw new Error(`${line}호선이 없습니다.`);
+  if (!main) throw new Error(`${line} 노선이 없습니다.`);
   const branches = source.routes.filter((route) => route.line === line && route.branch).map((route) => route.branch);
   const stations = lineStations(line, source);
   const above = stations.filter((station) => station.above).length;
-  const deepest = stations.reduce((a, b) => (stationDepth(b) > stationDepth(a) ? b : a));
+  const measured = stations.filter((station) => !station.guess);
 
   const first = main.stations[0].name;
   const last = main.stations[main.stations.length - 1].name;
-  const span = main.loop ? '한 바퀴 도는 순환선' : `${first}~${last}`;
-  const scope = PARTIAL.has(line) ? `깊이가 공개된 ${span} 구간` : [span, ...branches].join(', ');
-  const level = above === 0 ? '모두 지하역' : `지하역 ${stations.length - above}개, 지상역 ${above}개`;
-  return [`${scope}. 역 ${stations.length}개, ${level}.`, `가장 깊은 역은 ${deepest.name}, 땅에서 레일까지 ${Math.round(stationDepth(deepest))}m.`];
+  const span = [main.loop ? '한 바퀴 도는 순환선' : `${first}~${last}`, ...branches].join(', ') + (TRIMMED.has(line) ? ' 구간' : '');
+  const below = stations.length - above;
+  const level = above === 0 ? '모두 지하역' : below === 0 ? '모두 지상역' : `지하 ${below}개, 지상 ${above}개`;
+  const summary = `${span}. 역 ${stations.length}개, ${level}.`;
+  if (measured.length === 0) return [summary, '높이는 승강장 층수와 지형으로 추정했습니다.'];
+
+  const deepest = measured.reduce((a, b) => (stationDepth(b) > stationDepth(a) ? b : a));
+  const depth = Math.round(stationDepth(deepest));
+  if (measured.length === stations.length) return [summary, `가장 깊은 역은 ${deepest.name}, 땅에서 레일까지 ${depth}m.`];
+  return [summary, `높이는 실측 ${measured.length}개, 추정 ${stations.length - measured.length}개. 실측 최고 깊이는 ${deepest.name} ${depth}m.`];
 }

@@ -6,7 +6,7 @@ import { MetroScene } from './scene';
 import { clamp, createRail, follow, railHeading, railPoint, type View } from './tour';
 
 const LIFT = 30;
-const OVERVIEW_CENTER: PathPoint = [0.6, 0.2, 10];
+const OVERVIEW_CENTER: PathPoint = [-3, -8.5, 10];
 const TAP_RADIUS = 26; // px
 
 const find = <T extends Element>(selector: string): T => {
@@ -27,6 +27,7 @@ const labels = new Labels(find<HTMLCanvasElement>('.labels'), network);
 
 const rails = new Map(network.routes.filter((route) => !route.branch).map((route) => [route.line, createRail(route, OVERVIEW_CENTER)]));
 const colors = new Map(network.lines.map((line) => [line.id, line.color]));
+const names = new Map(network.lines.map((line) => [line.id, line.name]));
 const order = network.lines.map((line) => line.id);
 const settings = { speed: 1.05, distance: 6.2, pitch: 24, side: 48 };
 
@@ -42,7 +43,7 @@ let spin = 0;
 let view: View = { target: OVERVIEW_CENTER, azimuth: -0.5, pitch: 0.9, distance: 90 };
 
 const portrait = (): number => clamp(innerHeight / innerWidth, 1, 2.2);
-const overviewDistance = (): number => 34 * portrait() ** 1.2;
+const overviewDistance = (): number => 57 * portrait() ** 1.4;
 
 /** 세로 화면에서는 더 내려다봐서 남북으로 긴 공간을 채운다. */
 const overviewPitch = (): number => 0.5 + (portrait() - 1) * 0.28;
@@ -51,7 +52,7 @@ function goalView(): View {
   const rail = active && rails.get(active);
   const pitch = clamp((active ? (settings.pitch * Math.PI) / 180 : overviewPitch()) + hand.pitch, 0.06, 1.5);
   if (!rail) {
-    return { target: OVERVIEW_CENTER, azimuth: -0.35 + spin + hand.azimuth, pitch, distance: clamp(overviewDistance() * hand.zoom, 2, 90) };
+    return { target: OVERVIEW_CENTER, azimuth: -0.35 + spin + hand.azimuth, pitch, distance: clamp(overviewDistance() * hand.zoom, 2, 130) };
   }
   return {
     target: railPoint(rail, progress),
@@ -68,13 +69,12 @@ const chips = new Map<LineId | null, HTMLButtonElement>();
 for (const id of [null, ...order]) {
   const chip = document.createElement('button');
   chip.type = 'button';
-  chip.textContent = id ?? '전체';
+  chip.textContent = network.lines.find((line) => line.id === id)?.short ?? '전체';
   if (id) {
     chip.style.setProperty('--color', colors.get(id) ?? '');
-    chip.setAttribute('aria-label', `${id}호선`);
-  } else {
-    chip.className = 'wide';
+    chip.setAttribute('aria-label', names.get(id) ?? '');
   }
+  if (chip.textContent.length > 1) chip.className = 'wide';
   chip.addEventListener('click', () => select(id));
   chips.set(id, chip);
   nav.append(chip);
@@ -91,11 +91,12 @@ function select(line: LineId | null, at = 0): void {
   active = line;
   progress = at;
   chips.forEach((chip, id) => chip.setAttribute('aria-pressed', String(id === line)));
-  title.textContent = line ? `${line}호선` : '서울 지하철';
+  chips.get(line)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  title.textContent = line ? names.get(line) ?? '' : '서울 지하철';
   main.style.setProperty('--line', line ? colors.get(line) ?? '' : '#3b3f4a');
   const lines = line
     ? describeLine(line)
-    : ['역마다 레일의 실제 높이로 그린 1~9호선.', '노선을 누르면 그 노선을 따라갑니다.'];
+    : ['레일 높이대로 그린 서울 지하철·전철 16개 노선.', '노선을 누르면 그 노선을 따라갑니다.'];
   caption.replaceChildren(...lines.map((text) => Object.assign(document.createElement('span'), { textContent: text })));
 }
 
@@ -183,7 +184,7 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault();
     setPlaying(!playing);
   } else if (event.key === '0') select(null);
-  else if (order.includes(event.key as LineId)) select(event.key as LineId);
+  else if (order.includes(event.key)) select(event.key);
 });
 
 function advance(seconds: number): void {
@@ -196,7 +197,8 @@ function advance(seconds: number): void {
   // 노선을 바꾼 직후에는 카메라가 도착한 다음 출발한다.
   const [x, y] = railPoint(rail, progress);
   if (Math.hypot(view.target[0] - x, view.target[1] - y) > 2.5) return;
-  progress += seconds * settings.speed * Math.sqrt(hand.zoom);
+  // 긴 노선은 조금 빨리 달린다.
+  progress += seconds * settings.speed * Math.sqrt(hand.zoom * Math.max(1, rail.length / 45));
   if (progress > rail.length + 1.5) select(order[(order.indexOf(active) + 1) % order.length]);
 }
 
@@ -228,7 +230,8 @@ document.fonts.load("800 20px 'Metro Label'", '서울').then(() => labels.remeas
 
 let before = performance.now();
 function frame(now: number): void {
-  const seconds = Math.min(0.05, (now - before) / 1000);
+  // 첫 프레임의 시각은 스크립트를 시작한 시각보다 앞설 수 있다.
+  const seconds = Math.min(0.05, Math.max(0, (now - before) / 1000));
   before = now;
   advance(seconds);
   view = follow(view, goalView(), held ? seconds * 6 : seconds);

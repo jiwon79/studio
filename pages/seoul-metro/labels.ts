@@ -4,6 +4,7 @@ import { clamp } from './tour';
 
 const FONT = "'Metro Label', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
 const INK = '#17191f';
+const GUESS = '#7a7f8c';
 const PAPER = 'rgba(253, 253, 254, 0.94)';
 
 /** 제목과 단추가 놓이는 화면 위쪽 높이 px */
@@ -11,7 +12,7 @@ const TOP_MARGIN = 100;
 
 type Member = { line: LineId; station: Station; point: PathPoint };
 type Label = { name: string; en: string; members: Member[]; transfer: boolean };
-type Badge = { line: LineId; color: string; point: PathPoint };
+type Badge = { line: LineId; name: string; color: string; point: PathPoint };
 type Box = [left: number, top: number, right: number, bottom: number];
 type Placed = Spot & { rank: number; member: Member; label: Label };
 
@@ -40,8 +41,9 @@ function collectBadges({ routes, lines }: Network): Badge[] {
   return routes.filter((route) => !route.branch).flatMap((route) => {
     const last = route.stations.length - 1;
     const stops = route.loop ? [0, 0.25, 0.5, 0.75].map((part) => Math.round(last * part)) : [0, last];
-    const color = lines.find((line) => line.id === route.line)?.color ?? INK;
-    return stops.map((stop) => ({ line: route.line, color, point: stationPoint(route, stop) }));
+    const line = lines.find(({ id }) => id === route.line);
+    if (!line) return [];
+    return stops.map((stop) => ({ line: line.id, name: line.name, color: line.color, point: stationPoint(route, stop) }));
   });
 }
 
@@ -156,7 +158,7 @@ export class Labels {
     const box: Box = [x - half, bottom - size, x + half, bottom];
     if (taken.some((other) => overlaps(box, other))) return;
     taken.push(box);
-    this.text(content, x, bottom, size, 700, color);
+    this.text(content, x, bottom, size, 700, station.guess ? GUESS : color);
   }
 
   private drawRiver(scene: MetroScene, active: LineId | null, distance: number): void {
@@ -180,7 +182,7 @@ export class Labels {
       const spot = scene.locate(badge.point);
       if (!spot || (active && spot.depth > distance * 3.4)) continue;
       const size = clamp((15 * distance) / spot.depth, 10, 24);
-      const text = `${badge.line}호선`;
+      const text = badge.name;
       const width = this.measure(text, 800) * size + size * 0.9;
       const height = size * 1.55;
       const left = spot.x + size * 0.7;

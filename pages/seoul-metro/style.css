@@ -105,10 +105,15 @@ footer {
 }
 
 nav {
-  --chip: clamp(27px, 7.8vw, 34px);
   display: flex;
-  flex-wrap: wrap;
-  gap: clamp(3px, 1vw, 6px);
+  gap: 6px;
+  max-width: calc(100% + var(--edge) * 2);
+  margin: 0 calc(var(--edge) * -1);
+  padding: 3px var(--edge);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
 }
 
 .source {
@@ -120,6 +125,7 @@ nav {
 .source a {
   pointer-events: auto;
   color: inherit;
+  white-space: nowrap;
 }
 
 button {
@@ -136,7 +142,8 @@ button:focus-visible {
 }
 
 nav button {
-  min-width: var(--chip);
+  flex: none;
+  min-width: 34px;
   height: 34px;
   border-radius: 17px;
   background: #fff;
@@ -149,7 +156,8 @@ nav button {
 }
 
 nav button.wide {
-  padding: 0 clamp(7px, 2vw, 11px);
+  padding: 0 11px;
+  font-size: 14px;
 }
 
 nav button[aria-pressed='true'] {
