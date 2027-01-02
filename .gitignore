@@ -37,3 +37,6 @@ kits/
 
 # Local Runway Walk source, model and cutout cache
 /.cache/runway-walk/
+
+# Seoul Metro raw depth CSV and OpenStreetMap responses
+/.cache/seoul-metro/
