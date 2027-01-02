@@ -142,7 +142,7 @@ function createCardElement(show) {
 const cardsLayer = document.getElementById('cards-layer');
 const cards = [];
 
-fetch('contents.json')
+fetch(new URL('./contents.json', import.meta.url))
   .then(r => r.json())
   .then(data => {
     SHOWS = data;

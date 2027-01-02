@@ -89,3 +89,15 @@ test('the dev server still transforms JSON modules that live in a page asset fol
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('pages only fetch plain relative paths that a build copies', () => {
+  // Only assets/ is copied. Other files need new URL(..., import.meta.url) so Vite emits them.
+  const pages = resolve(__dirname, '../pages');
+  const missing = readdirSync(pages, { recursive: true, encoding: 'utf8' })
+    .filter(name => /\.(js|ts)$/.test(name) && !name.endsWith('.test.ts'))
+    .flatMap(name => [...readFileSync(resolve(pages, name), 'utf8').matchAll(/fetch\((['"`])(.+?)\1/g)]
+      .map(match => match[2])
+      .filter(path => !/^(\.\/)?assets\/|^\/|^https?:/.test(path))
+      .map(path => `${name}: ${path}`));
+  expect(missing).toEqual([]);
+});
