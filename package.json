@@ -12,7 +12,8 @@
     "prebuild": "pnpm generate:body-echo-geometry",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node scripts/test-changed.mjs",
+    "test:all": "vitest run",
     "test:watch": "vitest --watch",
     "typecheck": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "check:runway-motion": "node scripts/runway-walk/check-motion.mjs"

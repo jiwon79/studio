@@ -5,12 +5,12 @@ import { Resvg } from '@resvg/resvg-js';
 import { composeText, supportedCharacter, type FontCatalog, type TextShaper } from './lettering';
 import { preparePen, penGeometry } from './pen-geometry';
 
-const assets = new URL('./assets/', import.meta.url);
+const asset = (path: string) => readFileSync(new URL(path, import.meta.url));
 export const catalog: FontCatalog = {
-  ...JSON.parse(readFileSync(new URL('font-catalog.json', assets), 'utf8')),
-  penPaths: JSON.parse(readFileSync(new URL('pen-paths.json', assets), 'utf8')),
+  ...JSON.parse(asset('./assets/font-catalog.json').toString()),
+  penPaths: JSON.parse(asset('./assets/pen-paths.json').toString()),
 };
-export const font = new hb.Font(new hb.Face(new hb.Blob(readFileSync(new URL('Borel-Regular.ttf', assets)))));
+export const font = new hb.Font(new hb.Face(new hb.Blob(asset('./assets/Borel-Regular.ttf'))));
 const buffer = new hb.Buffer();
 export const shaper: TextShaper = {
   shape(text) {
