@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { readdirSync, existsSync } from 'fs';
 import { staticPageAssets } from './scripts/static-page-assets';
+import { authoringAssets } from './scripts/authoring-assets';
 import { runwayLatestPages } from './scripts/runway-walk/latest-pages';
 import { runwayFastAssets } from './scripts/runway-walk/fast-assets';
 import { runwayQualityPacks } from './scripts/runway-walk/quality-packs';
@@ -78,11 +79,12 @@ const assetDirectories = pageEntries
 
 // The pack plugin emits these authoring images as shared binary downloads.
 // Do not also copy thousands of standalone WebPs into the deployment.
-const qualityDirectory = resolve(pagesDir, 'runway-walk/assets/quality');
-const packedPhotoSources = new Set([qualityDirectory, resolve(pagesDir, 'runway-walk/assets/quality-avif'), resolve(pagesDir, 'runway-walk/assets/quality-original')]
+const packedPhotoSources = ['quality', 'quality-avif', 'quality-fallback', 'quality-original']
+  .map(name => resolve(pagesDir, 'runway-walk/assets', name))
   .flatMap(directory => readdirSync(directory)
     .filter(name => /\.(webp|avif)$/.test(name))
-    .map(name => resolve(directory, name))));
+    .map(name => resolve(directory, name)));
+const undeployedAssets = new Set([...packedPhotoSources, ...authoringAssets.map(name => resolve(pagesDir, name))]);
 
 export default defineConfig({
   server: {
@@ -110,7 +112,7 @@ export default defineConfig({
         }];
       },
     },
-    staticPageAssets(assetDirectories, packedPhotoSources),
+    staticPageAssets(assetDirectories, undeployedAssets),
   ],
   build: {
     rollupOptions: { input },
