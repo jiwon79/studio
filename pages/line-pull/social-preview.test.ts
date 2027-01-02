@@ -27,7 +27,7 @@ test('share descriptions and accessible image text remain consistent', () => {
   expect(meta('description')).toContain('가로줄');
   expect(meta('og:description')).toBe(meta('description'));
   expect(meta('twitter:description')).toBe(meta('description'));
-  expect(meta('og:image:alt')).toContain('안녕하세요');
+  expect(meta('og:image:alt')).toContain('Hello');
   expect(meta('og:image:alt')).toContain('Line Pull');
   expect(meta('og:image:alt')).toContain('왼쪽 위');
   expect(meta('og:image:alt')).not.toMatch(/바이브코딩|4일차/);
