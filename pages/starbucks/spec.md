@@ -8,8 +8,8 @@ starbucks/
   style.css    — 전역 스타일
   script.js    — 전체 로직 (BeanMatrix, AudioEngine, Siren canvas)
   assets/
-    Front.png               — 커피 원두 앞면
-    Back.png                — 커피 원두 뒷면
+    Front.webp               — 커피 원두 앞면
+    Back.webp                — 커피 원두 뒷면
     starbucks_logo.png      — (선택) 사용자 로고 이미지
 ```
 
@@ -45,7 +45,7 @@ class Bean {
   x, y               // 현재 위치
   vx, vy             // 속도
   size               // 한 변 길이
-  isFront            // true = Front.png / false = Back.png
+  isFront            // true = Front.webp / false = Back.webp
   _repelled          // 이 프레임에 척력 받았는지
 }
 ```
@@ -172,7 +172,7 @@ _logoBrightness(col, cols, row, rows):
 
 ### 이미지 모드 (기본)
 
-- `assets/Front.png`, `assets/Back.png` 로드.
+- `assets/Front.webp`, `assets/Back.webp` 로드.
 - `isFront`에 따라 선택:
   ```
   ctx.drawImage(img, x - size/2, y - size/2, size, size)

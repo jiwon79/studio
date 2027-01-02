@@ -383,8 +383,8 @@ class BeanMatrix {
     this.beanBack.onerror  = () => { this.useFallback = true; done(); };
 
     // Relative paths — place images in assets/ folder
-    this.beanFront.src = 'assets/Front.png';
-    this.beanBack.src  = 'assets/Back.png';
+    this.beanFront.src = 'assets/Front.webp';
+    this.beanBack.src  = 'assets/Back.webp';
 
     // Load user's Starbucks logo image; fallback to programmatic siren
     const logoImg = new Image();
