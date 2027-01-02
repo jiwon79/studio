@@ -4,7 +4,7 @@ import { gradientColor, gradientPalette, gradientPieceGeometry, gradientPieces }
 import { penGeometry, preparePen } from './pen-geometry';
 import { createPenPlayback, strokeState } from './pen-playback';
 import { catalog, foregroundIoU, raster, shaper } from './test-font';
-import { partRange, partTest } from './test-parts';
+import { inPart, partTest } from './test-parts';
 
 partTest('a crossing may recolor only the actual nib footprint, even inside existing ink', () => {
   const pens = [preparePen({ d: 'M0 -300L0 300', width: 90 }), preparePen({ d: 'M-300 0L300 0', width: 90 })];
@@ -89,7 +89,7 @@ for (const text of ['hello', 'jiwon', 'tttsss', 'little letters flow', 'my name 
     if (['hello', 'jiwon', 'tttsss', 'my name is jiwon', 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0123456789'].includes(text)) {
       for (let frame = 0; frame <= Math.ceil(playback.duration * 60); frame++) frames.add(Math.min(playback.duration, frame / 60));
     }
-    for (const time of [...frames].slice(...partRange(frames.size))) {
+    for (const time of [...frames].filter((_, i) => inPart(i))) {
       const states = playback.strokes.map(stroke => strokeState(stroke, time));
       const ink = pens.map((pen, i) => `<path d="${penGeometry(pen, states[i].written, states[i].pressure)}"/>`).join('');
       const color = pieces.map((parts, i) => parts.map((part, j) => `<path fill="${part.solid ?? `url(#c-${i}-${j})`}" d="${gradientPieceGeometry(part, states[i].written, states[i].pressure)}"/>`).join('')).join('');

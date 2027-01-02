@@ -63,5 +63,5 @@ for (const text of ['hello', 'jiwon', 'tttsss', 'my name is jiwon', 'abcdefghijk
       expect(foregroundIoU(a, b), `${weight} at ${time}s`).toBeGreaterThan(.9995);
     }
     expect(pens.map(pen => penGeometry(pen))).toEqual(original);
-  }, 30_000);
+  });
 }

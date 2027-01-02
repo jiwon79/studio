@@ -1,13 +1,9 @@
 import { expect, test } from 'vitest';
-import { partRange } from './test-parts';
+import { inPart, inPartRun } from './test-parts';
 
-test('parts cover every item exactly once, including lists shorter than the part count', () => {
-  for (const parts of [1, 3, 8]) for (const length of [0, 1, 7, 8, 1012, 2234]) {
-    const items: number[] = [];
-    for (let part = 0; part < parts; part++) {
-      const [first, end] = partRange(length, part, parts);
-      for (let i = first; i < end; i++) items.push(i);
-    }
-    expect(items).toEqual(Array.from({ length }, (_, i) => i));
+test('every item belongs to exactly one part', () => {
+  for (const owns of [inPart, inPartRun]) for (const parts of [1, 3, 6]) for (let i = 0; i < 2234; i++) {
+    const owners = Array.from({ length: parts }, (_, part) => part).filter(part => owns(i, part, parts));
+    expect(owners, `item ${i} of ${parts} parts`).toHaveLength(1);
   }
 });

@@ -11,8 +11,9 @@ const exclude = [...configDefaults.exclude, '**/qa/**', '**/.qa/**'];
 export default defineConfig({
   test: {
     environment: 'node',
-    // Catches hangs. The CPU-heavy tests reach the 5 s default on a busy machine.
-    testTimeout: 30_000,
+    // Only catches hangs. On a busy machine the CPU-heavy tests take several
+    // times longer than on an idle one.
+    testTimeout: 120_000,
     projects: [
       {
         extends: true,

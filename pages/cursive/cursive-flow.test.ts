@@ -4,7 +4,7 @@ import { penGeometry, preparePen } from './pen-geometry';
 import { createPenPlayback, strokeState } from './pen-playback';
 import { catalog, font, foregroundIoU, raster, shaper } from './test-font';
 import { auditPen, isLocalStemReturn, inkTravelPasses, measureInkTravel } from './test-pen-quality';
-import { partRange, partTest } from './test-parts';
+import { inPartRun, partTest } from './test-parts';
 
 // These are the actual contextual forms exposed by the lowercase preset and
 // its two-letter witnesses. An isolated letter is not a substitute for them.
@@ -148,16 +148,18 @@ for (const text of ['abcdefghijklmnopqrstuvwxyz', 'bc', 'gh', 'ij', 'qr', 'st', 
       return { ink: raster(body, lettering.bounds, scale), written: states.reduce((sum, state) => sum + state.written, 0) };
     };
     // Every step compares a frame with the one before it.
-    const [first, end] = partRange(frames);
-    let { ink: previous, written: from } = first ? at(first) : { ink: raster('', lettering.bounds, scale), written: 0 };
-    for (let frame = first + 1; frame <= end; frame++) {
-      const { ink: current, written: to } = at(frame);
+    let before: ReturnType<typeof at> | undefined;
+    for (let frame = 1; frame <= frames; frame++) {
+      if (!inPartRun(frame)) { before = undefined; continue; }
+      const { ink: previous, written: from } = before ?? (frame > 1 ? at(frame - 1) : { ink: raster('', lettering.bounds, scale), written: 0 });
+      const after = at(frame), { ink: current, written: to } = after;
       expect(inkTravelPasses(measureInkTravel(previous, current, lettering.bounds, scale, pens, from, to)), `frame ${frame}`).toBe(true);
       let erased = 0, written = 0;
       for (let i = 3; i < current.length; i += 4) { erased += Math.max(0, previous[i] - current[i]); written += previous[i]; }
       expect(erased / Math.max(1, written), `frame ${frame}`).toBeLessThan(.002);
-      previous = current; from = to;
+      before = after;
     }
-    if (end === frames) expect(foregroundIoU(previous, raster(lettering.outlines.map(d => `<path d="${d}"/>`).join(''), lettering.bounds, scale))).toBeGreaterThanOrEqual(.95);
-  }, 120_000);
+    // Set only in the part that checked the last frame.
+    if (before) expect(foregroundIoU(before.ink, raster(lettering.outlines.map(d => `<path d="${d}"/>`).join(''), lettering.bounds, scale))).toBeGreaterThanOrEqual(.95);
+  });
 }

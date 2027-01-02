@@ -43,7 +43,7 @@ for (let yaw = -90; yaw <= 90; yaw += 5) {
             state = cut.after;
         }
         expect(Math.abs(state.observedEnd! - 60)).toBeLessThan(.15);
-    }, 20000);
+    });
 }
 test('discarding decoded future cuts retains only photos that actually reached the screen', () => {
     const first = sequencer.plan(10, createWalkState());
@@ -85,7 +85,7 @@ test('every direction can resume from different photographed gait phases', () =>
             }
         }
     }
-}, 20000);
+});
 test('half-cycle correspondence carries the same feet, motion and confidence together', () => {
     const posture = { lean: 1, axis: 2, confidence: 1, center: [0, 0, 1, 1], soles: [0, 1, 2, 3, 4, 5, 6, 7], velocity: [10, 11, 12, 13, 14, 15, 16, 17], visibility: [.1, .2, .8, .9] };
     const swapped = orientedPosture(posture, true)!;

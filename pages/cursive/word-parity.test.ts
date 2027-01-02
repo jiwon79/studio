@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { textForegroundIoU } from './test-font';
-import { partRange, partTest } from './test-parts';
+import { inPart, partTest } from './test-parts';
 import { wordCases, everydayWords, dictionaryWords } from './word-corpus';
 
 const groups = [...new Set(wordCases.map(sample => sample.group))];
@@ -18,8 +18,8 @@ partTest('word fixtures contain broad vocabulary and are unique within each grou
 
 for (const group of groups) test(`complete words retain 95% source ink: ${group}`, () => {
   const samples = wordCases.filter(sample => sample.group === group);
-  for (const { text, maxWidth } of samples.slice(...partRange(samples.length))) {
+  for (const { text, maxWidth } of samples.filter((_, i) => inPart(i))) {
     const overlap = textForegroundIoU(text, maxWidth);
     expect(overlap, `${JSON.stringify(text)}: ${(overlap * 100).toFixed(3)}% foreground IoU`).toBeGreaterThanOrEqual(.95);
   }
-}, 60_000);
+});

@@ -67,5 +67,5 @@ for (const first of alphabet) {
         }
       }
     }
-  }, 30_000);
+  });
 }
